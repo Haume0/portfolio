@@ -43,7 +43,7 @@ export const metadata: Metadata = {
     title: "Haume ▴ Emin Erçoban",
     description,
     locale: "en_US",
-    images: [{ url: "/og.webp", width: 1200, height: 630 }],
+    images: [{ url: "/og.webp", width: 1920, height: 1080 }],
   },
   twitter: { card: "summary_large_image" },
   icons: { icon: { url: "/favico.svg", type: "image/svg+xml" } },
@@ -75,6 +75,7 @@ export default function RootLayout({
             "jobTitle": "Product Designer & Developer",
             "description": "Self-taught Product Designer & Developer with 4+ years of experience creating creative and eye-catching projects with modern technologies",
             "url": "https://haume.me",
+            "image": "https://haume.me/og.webp",
             "sameAs": [
               "https://github.com/eminercbn",
               "https://linkedin.com/in/eminercbn"
