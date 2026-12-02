@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -8,6 +9,33 @@ import { getBlog, getBlogSlugs } from "@/lib/blogs";
 
 export function generateStaticParams() {
   return getBlogSlugs().map((id) => ({ id }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const blog = getBlog((await params).id);
+  if (!blog) return {};
+
+  // openGraph child'da parent'ınkiyle birleşmez, tamamen değişir; görsel burada yeniden verilir.
+  return {
+    title: blog.title,
+    description: blog.description ?? undefined,
+    alternates: { canonical: `/blog/${blog.slug}` },
+    openGraph: {
+      type: "article",
+      title: blog.title,
+      description: blog.description ?? undefined,
+      url: `/blog/${blog.slug}`,
+      // Yazılar Türkçe, site geneli en_US.
+      locale: "tr_TR",
+      publishedTime: blog.date,
+      modifiedTime: blog.updated,
+      images: [blog.cover || "/og.webp"],
+    },
+  };
 }
 
 export default async function Blog({

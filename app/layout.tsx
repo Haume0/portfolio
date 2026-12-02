@@ -1,3 +1,4 @@
+import type { Metadata, Viewport } from "next";
 import { Sora, Lato, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import Contact from "@/components/contact";
@@ -22,6 +23,36 @@ const jbmono = JetBrains_Mono({
   display: "swap",
 });
 
+const description =
+  "Product Designer & Developer Emin Erçoban (Haume). Creative, eye-catching web projects built with modern technologies.";
+
+// Sayfalar yalnızca kendi başlığını verir, template marka ekini tek yerden ekler.
+// metadataBase: OG görseli ve canonical gibi relative URL'ler mutlak URL'e çözülür.
+// canonical burada yok: child segment'lere miras kalır ve her sayfayı ana sayfaya işaret ettirir.
+export const metadata: Metadata = {
+  metadataBase: new URL("https://haume.me"),
+  title: {
+    default: "Haume ▴ Emin Erçoban, Product Designer & Developer",
+    template: "%s ▴ Haume",
+  },
+  description,
+  authors: [{ name: "Emin Erçoban", url: "https://haume.me" }],
+  openGraph: {
+    type: "website",
+    siteName: "Haume",
+    title: "Haume ▴ Emin Erçoban",
+    description,
+    locale: "en_US",
+    images: [{ url: "/og.webp", width: 1200, height: 630 }],
+  },
+  twitter: { card: "summary_large_image" },
+  icons: { icon: { url: "/favico.svg", type: "image/svg+xml" } },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#000000",
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -30,60 +61,6 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
-        <meta charSet="UTF-8" />
-        <link rel="icon" type="image/svg+xml" href="/favico.svg" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <meta name="revisit-after" content="4 days" />
-        <meta
-          name="keywords"
-          content="haume, emin, erçoban, eminercbn, emin erçoban, portfolio, web developer, software engineer, web design, frontend developer, backend developer, full stack developer, cubidron, react, nextjs, typescript, javascript, modern web technologies, creative design, eye-catching projects, self-taught developer"
-        />
-        <meta
-          name="description"
-          content="I create imaginative ideas. Product Designer & Developer Emin Erçoban (Haume) creates creative and eye-catching web projects with modern technologies. 4+ years of self-taught development experience."
-        />
-        <meta name="language" content="English" />
-        <meta name="author" content="Emin Erçoban" />
-        <meta name="copyright" content="2024 Haume" />
-        <meta name="robots" content="index, follow" />
-        <meta
-          property="og:title"
-          content="Haume ▴ Emin Erçoban - I Create Imaginative Ideas"
-        />
-        <meta property="og:url" content="haume.me" />
-        <meta
-          property="og:description"
-          content="Product Designer & Developer creating creative and eye-catching projects with modern technologies. 4+ years of self-taught development experience. I create imaginative ideas through code."
-        />
-        <meta property="og:type" content="website" />
-        <meta property="og:image" content="/og.webp" />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
-        <meta property="og:site_name" content="Haume Portfolio" />
-        <meta property="og:locale" content="en_US" />
-
-        {/* Twitter Card tags */}
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta
-          name="twitter:title"
-          content="Haume ▴ Emin Erçoban - I Create Imaginative Ideas"
-        />
-        <meta
-          name="twitter:description"
-          content="Product Designer & Developer creating creative and eye-catching projects with modern technologies. 4+ years of self-taught development experience."
-        />
-        <meta name="twitter:image" content="/og.webp" />
-
-        {/* Additional SEO tags */}
-        <meta name="theme-color" content="#000000" />
-        <meta name="msapplication-TileColor" content="#000000" />
-        <meta name="application-name" content="Haume Portfolio" />
-        <meta name="apple-mobile-web-app-title" content="Haume Portfolio" />
-        <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta
-          name="apple-mobile-web-app-status-bar-style"
-          content="black-translucent"
-        />
         <link
           rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css"
@@ -125,10 +102,6 @@ export default function RootLayout({
         <link rel="preload" href="/glowing-star.svg" as="image" />
         <link rel="preload" href="/star.svg" as="image" />
         <link rel="preload" href="/main.webp" as="image" />
-        <title>
-          Haume ▴ Emin Erçoban - Product Designer & Developer | I Create
-          Imaginative Ideas
-        </title>
       </head>
       <body
         className={`${sora.variable} ${lato.variable} ${jbmono.variable} relative bg-body overflow-x-clip text-milk font-sora antialiased`}

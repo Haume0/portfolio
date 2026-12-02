@@ -6,6 +6,8 @@ const blogsDirectory = path.join(process.cwd(), "public", "blogs");
 
 interface IBlogFrontmatter {
   title: string;
+  // Arama sonucu snippet'i; yoksa Google sayfa içeriğinden kendisi seçer.
+  description?: string;
   cover?: string;
   published: boolean;
   date: string;
@@ -21,6 +23,7 @@ export interface IBlog {
   id: string;
   slug: string;
   title: string;
+  description: string | null;
   content: string;
   cover: string | null;
   published: boolean;
@@ -55,6 +58,7 @@ function readBlog(slug: string): IBlog | null {
     id: slug,
     slug,
     title: frontmatter.title,
+    description: frontmatter.description || null,
     content,
     cover: frontmatter.cover || null,
     published: frontmatter.published,

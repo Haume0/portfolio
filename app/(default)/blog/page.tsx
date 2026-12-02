@@ -3,6 +3,13 @@ import Footer from "@/layouts/footer";
 import BlogSection from "./blog";
 import Newsletter from "@/components/newsletter";
 import { getAllBlogs } from "@/lib/blogs";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Blog",
+  description: "Notes and stories by Emin Erçoban (Haume) on design, development and technology.",
+  alternates: { canonical: "/blog" },
+};
 
 export default function Blogs() {
   const blogs = getAllBlogs();

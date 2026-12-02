@@ -1,5 +1,6 @@
 ---
 title: "Teknoloji Ağacım"
+description: "2025'te tasarım, programlama ve yayınlama katmanlarında hangi teknolojileri neden seçtiğimi anlatıyorum."
 slug: "teknoloji-agacim"
 date: "2025-12-01"
 updated: "2026-04-25T15:58:30.575Z"

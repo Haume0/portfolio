@@ -111,9 +111,15 @@ export default function WorksIndex({ projects }: { projects: IProject[] }) {
                 transition={{ ...spring, delay: idx * 0.04 }}
                 className="relative hover:z-10"
               >
-                <button
-                  type="button"
-                  onClick={() => setInspect(project)}
+                {/* Neden <a>: Google yalnızca href'li linkleri takip eder; tıklama yine modalı açar. */}
+                <a
+                  href={`/works/${project.id}`}
+                  onClick={(e) => {
+                    // Cmd/Ctrl-tık yeni sekmede gerçek sayfayı açsın.
+                    if (e.metaKey || e.ctrlKey) return;
+                    e.preventDefault();
+                    setInspect(project);
+                  }}
                   className="group w-full flex items-center gap-4 sm:gap-8 p-4 sm:px-6 rounded-2xl bg-body text-left cursor-pointer ease-smooth duration-500 hover:bg-milk hover:text-dark focus-visible:bg-milk focus-visible:text-dark outline-none"
                 >
                   <span className="font-mono text-sm sm:text-base opacity-50 shrink-0">
@@ -129,7 +135,7 @@ export default function WorksIndex({ projects }: { projects: IProject[] }) {
                     icon="ion:arrow-forward"
                     className="shrink-0 text-3xl ease-in-out duration-300 group-hover:-rotate-45"
                   />
-                </button>
+                </a>
                 {/* Blog listesindeki gibi kapak imleci takip eder; parent olarak li'yi dinler */}
                 <ImageTrace image={project.image} title={project.title} />
               </motion.li>
@@ -157,7 +163,7 @@ function WorksGrid({
   });
   // Orta sütun aşağıda başlar ve scroll'da diğerlerinden hızlı yükselir (zigzag parallax).
   // Yalnızca lg'deki 3 sütunlu düzende uygulanır; lg:pb-40 aşağı kaymanın payını bırakır.
-  // Kayma li'ye değil içindeki button'a verilir: li satır hizasında kalır, böylece satırdaki
+  // Kayma li'ye değil içindeki link'e verilir: li satır hizasında kalır, böylece satırdaki
   // 3 kart görünüme aynı anda girer ve giriş gecikmesi soldan sağa düzgün kademelenir.
   const middleColumnY = useTransform(
     scrollYProgress,
@@ -176,7 +182,7 @@ function WorksGrid({
           ? undefined
           : ({ "--column-y": middleColumnY } as MotionStyle)
       }
-      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mt-12 lg:pb-40 lg:[&>li:nth-child(3n+2)>button]:translate-y-(--column-y)"
+      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mt-12 lg:pb-40 lg:[&>li:nth-child(3n+2)>a]:translate-y-(--column-y)"
     >
       {projects.map((project, idx) => (
         <motion.li
@@ -187,9 +193,13 @@ function WorksGrid({
           viewport={{ once: true, margin: "0px 0px -10% 0px" }}
           transition={{ ...spring, delay: (idx % 3) * 0.2 }}
         >
-          <button
-            type="button"
-            onClick={() => onInspect(project)}
+          <a
+            href={`/works/${project.id}`}
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey) return;
+              e.preventDefault();
+              onInspect(project);
+            }}
             // Ana sayfa WorkCard mantığı: dinlenmede yalnızca kapak, hover/focus'ta kapak küçülüp
             // başlık+açıklamayı alttan açar. Kart kapak oranında sabit (border-box), padding
             // değişse de dış boyut aynı kalır ve grid zıplamaz. transition yalnızca padding/ring:
@@ -224,7 +234,7 @@ function WorksGrid({
                 {project.description}
               </span>
             </span>
-          </button>
+          </a>
         </motion.li>
       ))}
     </motion.ul>

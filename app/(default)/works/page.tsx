@@ -3,6 +3,13 @@ import Header from "@/layouts/header";
 import { getAllProjects } from "@/lib/projects";
 import SliderSection from "../slider-section";
 import WorksIndex from "./works-index";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Works",
+  description: "Everything Emin Erçoban (Haume) has designed and built: web apps, launchers, branding and UI design.",
+  alternates: { canonical: "/works" },
+};
 
 export default function Works() {
   const projects = getAllProjects();

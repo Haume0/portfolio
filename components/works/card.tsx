@@ -25,9 +25,14 @@ export default function WorkCard(props: {
             `}
           alt={props.title}
         />
-        <button
-          type="button"
-          onClick={props.onInspect}
+        {/* Neden <a>: Google yalnızca href'li linkleri takip eder; tıklama yine modalı açar. */}
+        <a
+          href={`/works/${props.id}`}
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey) return;
+            e.preventDefault();
+            props.onInspect();
+          }}
           aria-label={props.link.name}
           className="flex justify-end group/ext size-max ml-auto gap-2 cursor-pointer"
         >
@@ -40,7 +45,7 @@ export default function WorkCard(props: {
               className="group-hover:-rotate-45 ease-in-out duration-300"
             />
           </div>
-        </button>
+        </a>
       </div>
       <div className="flex flex-col p-3">
         <h1 className=" font-bold text-2xl sm:text-[2rem] line-clamp-1">

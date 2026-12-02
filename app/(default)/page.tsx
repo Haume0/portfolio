@@ -7,6 +7,9 @@ import Footer from "@/layouts/footer";
 import AboutSection from "./about";
 import SliderSection from "./slider-section";
 import { getAllProjects } from "@/lib/projects";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function page() {
   const blogs = getAllBlogs({ limit: 4 });

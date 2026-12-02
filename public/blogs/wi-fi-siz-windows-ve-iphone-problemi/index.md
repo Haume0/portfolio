@@ -1,5 +1,6 @@
 ---
 title: "Wi-fi’sız Windows ve IPhone problemi."
+description: "Wi-fi kartı olmayan Windows PC, internet kesilince iPhone ile nasıl internete bağlanır? Kablo işe yaramayınca Bluetooth tethering ile çözdüm."
 slug: "wi-fi-siz-windows-ve-iphone-problemi"
 date: "2026-05-07"
 updated: "2026-05-07T12:40:13.196Z"

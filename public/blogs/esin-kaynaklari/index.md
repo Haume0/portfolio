@@ -1,5 +1,6 @@
 ---
 title: "Esin Kaynakları"
+description: "Tasarım ve geliştirme için ilham aldığım portföy, proje vitrini ve kaynak siteleri."
 slug: "esin-kaynaklari"
 date: "2025-11-04"
 updated: "2026-04-25T15:50:36.646Z"
