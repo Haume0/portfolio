@@ -1,3 +1,13 @@
 [build]
   command = "bun run build"
   publish = ".next"
+
+# Showcase'teki "Visit" butonunun favicon'u Google'ın favicon servisinden, Netlify Image CDN üzerinden gelir
+# (components/works/showcase.tsx). neden burada: Netlify next.config.ts'teki remotePatterns'ı kendi izin listesine
+# çeviriyor ama sorgu parametreli adresi (?domain=…) kapsamıyordu; istek 400 "not an allowed pattern" dönüyordu.
+# gstatic: Google s2/favicons isteğini oraya yönlendiriyor.
+[images]
+  remote_images = [
+    "https://www\\.google\\.com/s2/favicons\\?.*",
+    "https://t[0-9]\\.gstatic\\.com/faviconV2\\?.*",
+  ]
