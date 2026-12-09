@@ -190,6 +190,8 @@ async function writeWork(
   return markdown;
 }
 
+export type SaveState = { status: "ok" | "error"; message: string } | null;
+
 function revalidateWorksPaths() {
   revalidatePath("/");
   revalidatePath("/works", "layout");
@@ -246,14 +248,18 @@ export async function openDraftProject() {
   }
 
   revalidateWorksPaths();
-  redirect(`/editor/works?edit=${draftId}`);
+  redirect(`/editor/works/${draftId}`);
 }
 
-export async function updateProject(_prev: string | null, formdata: FormData) {
+export async function updateProject(
+  _prev: SaveState,
+  formdata: FormData,
+): Promise<SaveState> {
   const originalId = assertSafeId(formdata.get("originalId"));
   const id = slugify(getString(formdata, "id"));
   const original = getWork(originalId);
-  if (!original) return "Düzenlenen proje bulunamadı.";
+  const fail = (message: string) => ({ status: "error" as const, message });
+  if (!original) return fail("Düzenlenen proje bulunamadı.");
 
   const text = (key: string): Text => ({
     en: getString(formdata, `${key}.en`),
@@ -281,18 +287,19 @@ export async function updateProject(_prev: string | null, formdata: FormData) {
   const notionFile = formdata.get("notion") as File | null;
 
   // Doğrulama dosyalara dokunmadan önce yapılır; reddedilen kayıt hiçbir şeyi değiştirmez.
-  if (!id) return "Slug boş olamaz.";
+  if (!id) return fail("Slug boş olamaz.");
   if (id !== originalId && (await projectExists(id))) {
-    return `"${id}" slug'ı başka bir projede kullanılıyor.`;
+    return fail(`"${id}" slug'ı başka bir projede kullanılıyor.`);
   }
-  if (work.url && !URL.canParse(work.url)) return "Proje adresi geçersiz.";
+  if (work.url && !URL.canParse(work.url))
+    return fail("Proje adresi geçersiz.");
   if (work.published) {
     const problem = publishProblem({
       ...work,
       slug: id,
       image: newCover ? newCover.name : original.image,
     });
-    if (problem) return problem;
+    if (problem) return fail(problem);
   }
 
   const originalDirectory = getProjectDirectory(originalId);
@@ -375,35 +382,38 @@ export async function updateProject(_prev: string | null, formdata: FormData) {
   }
 
   revalidateWorksPaths();
-  // Neden: Slug değişince klasör de değişti; eski ?edit= adresi artık bulunamaz, yeni slug'ın formuna gidilir.
-  if (id !== originalId) redirect(`/editor/works?edit=${id}`);
-  return "Proje güncellendi";
+  // Neden: Slug değişince klasör de değişti; eski adres artık bulunamaz, yeni slug'ın formuna gidilir.
+  if (id !== originalId) redirect(`/editor/works/${id}`);
+  return { status: "ok", message: "Kaydedildi." };
 }
 
 // Listedeki iki bayrak (öne çıkan, yayında) tek tıkla değişir; dosyanın geri kalanı olduğu gibi yeniden yazılır.
-export async function toggleWorkFlag(formdata: FormData) {
-  const id = assertSafeId(formdata.get("id"));
-  const flag = formdata.get("flag");
-  if (flag !== "featured" && flag !== "published") {
-    throw new Error("Geçersiz bayrak.");
-  }
-  const work = getWork(id);
-  if (!work) throw new Error("Proje bulunamadı.");
+// Yayına alma reddedilirse neden döner, liste satırın altında gösterir.
+export async function toggleWorkFlag(
+  slug: string,
+  flag: "featured" | "published",
+): Promise<string | null> {
+  const work = getWork(assertSafeId(slug));
+  if (!work) return "Proje bulunamadı.";
 
-  const { slug, content, ...rest } = work;
-  const next = { ...rest, [flag]: formdata.get("value") === "true" };
+  const { content, ...rest } = work;
+  const next = { ...rest, [flag]: !work[flag] };
   if (flag === "published" && next.published) {
     const problem = publishProblem(work);
-    if (problem) throw new Error(problem);
+    if (problem) return problem;
   }
 
   await writeWork(slug, next, content);
   revalidateWorksPaths();
+  return null;
 }
 
-export async function deleteProject(formdata: FormData) {
-  const id = assertSafeId(formdata.get("id"));
-
-  await fs.rm(getProjectDirectory(id), { recursive: true, force: true });
+// Klasörüyle (kapak ve içerik görselleri) birlikte siler, listeye döner.
+export async function deleteProject(slug: string) {
+  await fs.rm(getProjectDirectory(assertSafeId(slug)), {
+    recursive: true,
+    force: true,
+  });
   revalidateWorksPaths();
+  redirect("/editor/works");
 }
