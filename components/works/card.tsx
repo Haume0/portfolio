@@ -1,60 +1,67 @@
 import { Icon } from "@iconify/react";
+import type { Work } from "@/lib/works";
 
-export default function WorkCard(props: {
-  slug: string;
-  image: string;
-  title: string;
-  description: string;
-  className?: string;
+// İş kartı; ana sayfadaki şerit ve /works ızgarası aynı kartı kullanır, boyutunu (genişlik, oran) className verir.
+// Dinlenmede yalnızca kapak; hover/focus'ta kapak küçülüp ad ve açıklamayı alttan açar, kapağın üstünde tür ve
+// "View Project" belirir. Kart oranı sabit (border-box), padding değişse de dış boyut aynı kalır ve yerleşim zıplamaz.
+export default function WorkCard({
+  work,
+  onInspect,
+  className = "",
+}: {
+  work: Work;
   onInspect: () => void;
+  className?: string;
 }) {
   return (
-    // Neden kartın tamamı link: sağ üstteki ok butonunu fark etmeyen ziyaretçiler de
-    // karta tıklayarak önizlemeyi açabilsin. <a> olması Google'ın /works/:id'yi takip
-    // etmesi için; draggable=false, native link sürüklemesi DragWrapper'ın kaydırmasını
-    // ele geçirmesin diye.
+    // Neden <a>: Google'ın /works/:slug'ı takip etmesi için; tıklama showcase'i açar, Cmd/Ctrl-tık yeni sekmede
+    // gerçek sayfayı açar. draggable=false: native link sürüklemesi ana sayfadaki DragWrapper'ın kaydırmasını ele
+    // geçirmesin. transition yalnızca padding/ring: /works'teki parallax translate'i de geçişe girerse kart
+    // scroll'un gerisinde kalır.
     <a
-      href={`/works/${props.slug}`}
+      href={`/works/${work.slug}`}
       draggable={false}
       onClick={(e) => {
         if (e.metaKey || e.ctrlKey) return;
         e.preventDefault();
-        props.onInspect();
+        onInspect();
       }}
-      className={` w-96 sm:w-[32rem] max-w-[86vw] aspect-square! group hover:p-3 flex flex-col ease-smooth duration-500 bg-dark relative rounded-3xl z-10 overflow-hidden p-0 gap-3 cursor-pointer outline-none focus-visible:ring-4 focus-visible:ring-white ${props.className}`}
+      className={`group flex flex-col gap-3 p-0 hover:p-3 focus-visible:p-3 rounded-3xl bg-dark text-left overflow-hidden cursor-pointer transition-[padding,box-shadow] ease-smooth duration-500 outline-none focus-visible:ring-4 focus-visible:ring-white ${className}`}
     >
-      <div className="w-full group-hover:h-4/5 group-hover:shrink ease-smooth duration-500 size-full shrink-0 rounded-2xl overflow-hidden p-3 relative">
+      {/* Yüzde yerine sabit pay: kart genişliği değişse de metin alanı hep sığar */}
+      <span className="relative block w-full h-full shrink-0 rounded-2xl overflow-hidden ease-smooth duration-500 group-hover:h-[calc(100%-6rem)] group-focus-visible:h-[calc(100%-6rem)]">
         <img
-          src={props.image}
+          src={work.image}
+          alt={work.name.en}
+          loading="lazy"
           draggable={false}
           // neden sol üst: kapaklarda tür ve başlık sol üstte yazılı; kırpılınca kesilmesin
-          className="absolute inset-0 object-cover object-top-left size-full -z-10"
-          alt={props.title}
+          className="size-full object-cover object-top-left"
         />
-        <span className="flex justify-end group/ext size-max ml-auto gap-2">
-          <span className="h-12 px-5 mr-8 group-hover/ext:translate-x-2 opacity-0 group-hover:opacity-100 group-hover:mr-0 ease-smooth duration-500 rounded-full bg-black/50 text-white backdrop-blur-xl flex items-center justify-center">
+        {/* işin türü; dinlenmede kapak temiz kalsın diye "View Project" gibi yalnızca hover/odakta */}
+        {work.kind.en && (
+          <span className="absolute bottom-3 left-3 h-7 px-3 text-xs flex items-center rounded-full bg-black/50 text-white backdrop-blur-xl opacity-0 -translate-x-4 ease-smooth duration-500 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0">
+            {work.kind.en}
+          </span>
+        )}
+        <span className="absolute top-3 right-3 flex items-center gap-2">
+          <span className="h-12 px-5 flex items-center rounded-full bg-black/50 text-white backdrop-blur-xl opacity-0 translate-x-4 ease-smooth duration-500 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0">
             View Project
           </span>
-          <div className="size-12 rounded-full bg-dark/50 backdrop-blur-xl text-2xl text-white flex items-center justify-center">
+          <span className="size-12 rounded-full bg-dark/50 backdrop-blur-xl text-2xl text-white flex items-center justify-center">
             <Icon
               icon="ion:arrow-forward"
-              className="group-hover:-rotate-45 ease-in-out duration-300"
+              className="ease-in-out duration-300 group-hover:-rotate-45"
             />
-          </div>
+          </span>
         </span>
-      </div>
-      <div className="flex flex-col p-3">
-        <h1 className=" font-bold text-2xl sm:text-[2rem] line-clamp-1">
-          {props.title}
-        </h1>
-        <p className="text-sm sm:text-xl hover:cursor-help line-clamp-2 peer">
-          {props.description}
-        </p>
-        <span className="text-sm sm:text-xl absolute pointer-events-none inset-0 mt-auto mx-auto size-max bg-dark/10 backdrop-blur-3xl peer-hover:opacity-100 peer-hover:blur-none peer-hover:translate-y-0 opacity-0 translate-y-4 blur ease-gentle duration-500 rounded-3xl peer-hover:delay-500 max-w-full w-full p-6">
-          <h1 className=" font-bold text-2xl sm:text-[2rem]">{props.title}</h1>
-          {props.description}
+      </span>
+      <span className="flex flex-col min-w-0 px-2">
+        <span className="font-bold text-2xl line-clamp-1">{work.name.en}</span>
+        <span className="font-light text-base text-milk/70 line-clamp-2">
+          {work.desc.en}
         </span>
-      </div>
+      </span>
     </a>
   );
 }

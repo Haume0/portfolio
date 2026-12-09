@@ -182,12 +182,11 @@ export default function WorksSection(props: { works: (Work & { content: string }
                 }}
                 key={work.slug}
               >
+                {/* şeritte kare ve sabit genişlikte; /works'teki ızgarayla aynı kart */}
                 <WorkCard
+                  work={work}
                   onInspect={() => setShowcase(work)}
-                  slug={work.slug}
-                  image={work.image}
-                  title={work.name.en}
-                  description={work.desc.en}
+                  className="w-96 sm:w-[32rem] max-w-[86vw] aspect-square"
                 />
               </motion.span>
             ))}
