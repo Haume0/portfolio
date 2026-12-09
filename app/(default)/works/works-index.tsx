@@ -214,6 +214,10 @@ function WorksGrid({
                 loading="lazy"
                 className={`size-full object-cover ${project.object === "top-left" ? "object-top-left" : "object-center"}`}
               />
+              {/* MOCK: işin türü (kind); veri modeli gelince project.kind ile değişecek */}
+              <span className="absolute bottom-3 left-3 h-7 px-3 text-xs flex items-center rounded-full bg-black/50 text-white backdrop-blur-xl opacity-0 -translate-x-4 ease-smooth duration-500 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0">
+                Web Design & Development
+              </span>
               <span className="absolute top-3 right-3 flex items-center gap-2">
                 <span className="h-12 px-5 flex items-center rounded-full bg-black/50 text-white backdrop-blur-xl opacity-0 translate-x-4 ease-smooth duration-500 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0">
                   View Project
