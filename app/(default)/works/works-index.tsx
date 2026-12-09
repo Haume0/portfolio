@@ -10,24 +10,31 @@ import {
 } from "motion/react";
 import { useRef, useState } from "react";
 import ImageTrace from "@/components/imagetrace";
-import WorksPreview, { useInspect } from "@/components/works/preview";
-import type { IProject } from "@/lib/projects";
+import Showcase, { useShowcase } from "@/components/works/showcase";
+import type { Work } from "@/lib/works";
 import useSocials from "@/store/socials";
 
 const spring = { type: "spring", damping: 25, stiffness: 100 } as const;
 
-export default function WorksIndex({ projects }: { projects: IProject[] }) {
+type IndexWork = Work & { content: string };
+
+export default function WorksIndex({ works }: { works: IndexWork[] }) {
   const socials = useSocials();
   const [view, setView] = useState<"grid" | "index">("grid");
-  const [inspect, setInspect] = useInspect(projects);
+  const [showcase, setShowcase] = useShowcase(works);
 
   return (
     // overflow-x-clip: index modunda ImageTrace imleçle sağ kenara gelince yatay scroll açmasın;
     // clip (hidden değil) dikeyi serbest bırakır, görsel satırların üstüne taşabilir
     <section className="bg-works p-4 sm:p-6 md:p-8 flex flex-col rounded-3xl overflow-x-clip">
       <AnimatePresence>
-        {inspect && (
-          <WorksPreview key={inspect.id} onClose={() => setInspect()} project={inspect} />
+        {showcase && (
+          <Showcase
+            key="showcase"
+            work={showcase}
+            works={works}
+            onSelect={setShowcase}
+          />
         )}
       </AnimatePresence>
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
@@ -41,7 +48,7 @@ export default function WorksIndex({ projects }: { projects: IProject[] }) {
           >
             All Works
             {/*<sup className="font-sora font-light text-[0.3em] ml-2">
-              ({projects.length})
+              ({works.length})
             </sup>*/}
           </motion.h1>
           <motion.p
@@ -94,7 +101,7 @@ export default function WorksIndex({ projects }: { projects: IProject[] }) {
 
       <AnimatePresence mode="wait">
         {view === "grid" ? (
-          <WorksGrid key="grid" projects={projects} onInspect={setInspect} />
+          <WorksGrid key="grid" works={works} onInspect={setShowcase} />
         ) : (
           <motion.ul
             key="index"
@@ -103,9 +110,9 @@ export default function WorksIndex({ projects }: { projects: IProject[] }) {
             exit={{ opacity: 0 }}
             className="flex flex-col gap-2 mt-12"
           >
-            {projects.map((project, idx) => (
+            {works.map((work, idx) => (
               <motion.li
-                key={project.id}
+                key={work.slug}
                 initial={{ x: -40, opacity: 0 }}
                 animate={{ x: 0, opacity: 1 }}
                 transition={{ ...spring, delay: idx * 0.04 }}
@@ -113,12 +120,12 @@ export default function WorksIndex({ projects }: { projects: IProject[] }) {
               >
                 {/* Neden <a>: Google yalnızca href'li linkleri takip eder; tıklama yine modalı açar. */}
                 <a
-                  href={`/works/${project.id}`}
+                  href={`/works/${work.slug}`}
                   onClick={(e) => {
                     // Cmd/Ctrl-tık yeni sekmede gerçek sayfayı açsın.
                     if (e.metaKey || e.ctrlKey) return;
                     e.preventDefault();
-                    setInspect(project);
+                    setShowcase(work);
                   }}
                   className="group w-full flex items-center gap-4 sm:gap-8 p-4 sm:px-6 rounded-2xl bg-body text-left cursor-pointer ease-smooth duration-500 hover:bg-milk hover:text-dark focus-visible:bg-milk focus-visible:text-dark outline-none"
                 >
@@ -126,10 +133,10 @@ export default function WorksIndex({ projects }: { projects: IProject[] }) {
                     {String(idx + 1).padStart(2, "0")}
                   </span>
                   <span className="flex-1 min-w-0 font-extrabold text-3xl sm:text-5xl lg:text-6xl leading-tight truncate">
-                    {project.title}
+                    {work.name.en}
                   </span>
                   <span className="hidden lg:line-clamp-2 w-1/3 font-light text-lg leading-tight opacity-70">
-                    {project.description}
+                    {work.desc.en}
                   </span>
                   <Icon
                     icon="ion:arrow-forward"
@@ -137,7 +144,7 @@ export default function WorksIndex({ projects }: { projects: IProject[] }) {
                   />
                 </a>
                 {/* Blog listesindeki gibi kapak imleci takip eder; parent olarak li'yi dinler */}
-                <ImageTrace image={project.image} title={project.title} />
+                <ImageTrace image={work.image} title={work.name.en} />
               </motion.li>
             ))}
           </motion.ul>
@@ -149,11 +156,11 @@ export default function WorksIndex({ projects }: { projects: IProject[] }) {
 
 // Ayrı bileşen: useScroll hedef elemanı mount anında bağlar, grid ↔ index geçişinde yeniden kurulması gerekir
 function WorksGrid({
-  projects,
+  works,
   onInspect,
 }: {
-  projects: IProject[];
-  onInspect: (project: IProject) => void;
+  works: IndexWork[];
+  onInspect: (work: IndexWork) => void;
 }) {
   const gridRef = useRef<HTMLUListElement>(null);
   const reduceMotion = useReducedMotion();
@@ -184,9 +191,9 @@ function WorksGrid({
       }
       className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mt-12 lg:pb-40 lg:[&>li:nth-child(3n+2)>a]:translate-y-(--column-y)"
     >
-      {projects.map((project, idx) => (
+      {works.map((work, idx) => (
         <motion.li
-          key={project.id}
+          key={work.slug}
           // Ana sayfadaki works/tech kartlarıyla aynı giriş: scale(0.4) → 1, satır içinde kademeli
           initial={{ scale: 0.4, opacity: 0 }}
           whileInView={{ scale: 1, opacity: 1 }}
@@ -194,11 +201,11 @@ function WorksGrid({
           transition={{ ...spring, delay: (idx % 3) * 0.2 }}
         >
           <a
-            href={`/works/${project.id}`}
+            href={`/works/${work.slug}`}
             onClick={(e) => {
               if (e.metaKey || e.ctrlKey) return;
               e.preventDefault();
-              onInspect(project);
+              onInspect(work);
             }}
             // Ana sayfa WorkCard mantığı: dinlenmede yalnızca kapak, hover/focus'ta kapak küçülüp
             // başlık+açıklamayı alttan açar. Kart kapak oranında sabit (border-box), padding
@@ -209,15 +216,18 @@ function WorksGrid({
             {/* Yüzde yerine sabit pay: kart genişliği breakpoint'e göre değişse de metin alanı hep sığar */}
             <span className="relative block w-full h-full shrink-0 rounded-2xl overflow-hidden ease-smooth duration-500 group-hover:h-[calc(100%-6rem)] group-focus-visible:h-[calc(100%-6rem)]">
               <img
-                src={project.image}
-                alt={project.title}
+                src={work.image}
+                alt={work.name.en}
                 loading="lazy"
-                className={`size-full object-cover ${project.object === "top-left" ? "object-top-left" : "object-center"}`}
+                // neden sol üst: kapaklarda tür ve başlık sol üstte yazılı; kırpılınca kesilmesin
+                className="size-full object-cover object-top-left"
               />
-              {/* MOCK: işin türü (kind); veri modeli gelince project.kind ile değişecek */}
+              {/* işin türü; dinlenmede kapak temiz kalsın diye "View Project" gibi yalnızca hover/odakta */}
+              {work.kind.en && (
               <span className="absolute bottom-3 left-3 h-7 px-3 text-xs flex items-center rounded-full bg-black/50 text-white backdrop-blur-xl opacity-0 -translate-x-4 ease-smooth duration-500 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0">
-                Web Design & Development
+                {work.kind.en}
               </span>
+              )}
               <span className="absolute top-3 right-3 flex items-center gap-2">
                 <span className="h-12 px-5 flex items-center rounded-full bg-black/50 text-white backdrop-blur-xl opacity-0 translate-x-4 ease-smooth duration-500 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0">
                   View Project
@@ -232,10 +242,10 @@ function WorksGrid({
             </span>
             <span className="flex flex-col min-w-0 px-2">
               <span className="font-bold text-2xl line-clamp-1">
-                {project.title}
+                {work.name.en}
               </span>
               <span className="font-light text-base text-milk/70 line-clamp-2">
-                {project.description}
+                {work.desc.en}
               </span>
             </span>
           </a>

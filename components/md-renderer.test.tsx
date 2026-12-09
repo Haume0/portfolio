@@ -18,7 +18,7 @@ const contentFiles = execFileSync(
 
 describe("MarkdownRenderer", () => {
   test.each(contentFiles)("%s", (file) => {
-    // Neden: Site gövdeyi lib/blogs.ts ve lib/projects.ts'teki gibi gray-matter ile frontmatter'dan ayırıp render ediyor.
+    // Neden: Site gövdeyi lib/blogs.ts ve lib/works.ts'teki gibi gray-matter ile frontmatter'dan ayırıp render ediyor.
     const { content } = matter(fs.readFileSync(file, "utf8"));
     const html = renderToStaticMarkup(<MarkdownRenderer content={content} />);
     expect(html).toMatchSnapshot();

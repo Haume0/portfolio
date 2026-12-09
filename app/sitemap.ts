@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getAllBlogs } from "@/lib/blogs";
-import { getAllProjects } from "@/lib/projects";
+import { getWorks } from "@/lib/works";
 
 const site = "https://haume.me";
 
@@ -13,9 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${site}/blog/${blog.slug}`,
       lastModified: blog.updated,
     })),
-    ...getAllProjects().map((project) => ({
-      url: `${site}/works/${project.id}`,
-      lastModified: project.updated,
-    })),
+    // işlerde güncellenme tarihi tutulmuyor (lib/works.ts); lastModified yok
+    ...getWorks().map((work) => ({ url: `${site}/works/${work.slug}` })),
   ];
 }

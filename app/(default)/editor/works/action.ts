@@ -9,8 +9,7 @@ import AdmZip from "adm-zip";
 import matter from "gray-matter";
 
 import { removeUnreferencedAssets } from "@/lib/content-assets";
-
-const worksDirectory = path.join(process.cwd(), "public", "works");
+import { getWork, type Text, type Work, worksDirectory } from "@/lib/works";
 
 type FileData = {
   buffer: Buffer;
@@ -156,25 +155,44 @@ function getProjectDirectory(id: string) {
   return directory;
 }
 
-function serializeFrontmatter(data: Record<string, string | boolean | number>) {
-  return [
-    "---",
-    ...Object.entries(data)
-      .filter(([, value]) => value !== "")
-      .map(([key, value]) => {
-        if (typeof value === "string") {
-          return `${key}: ${JSON.stringify(value)}`;
-        }
-
-        return `${key}: ${value}`;
-      }),
-    "---",
-    "",
-  ].join("\n");
+// alan sırası sabit: elle düzenlerken ve git diff'te her dosya aynı sırayla okunur (Cubidron sitesindekiyle aynı sıra)
+async function writeWork(
+  slug: string,
+  work: Omit<Work, "slug">,
+  content: string,
+) {
+  const { name, image, height, kind, desc, url, gap, createdAt, featured, published } = work;
+  // TR'si boş alan tek dillidir, düz metin yazılır (lib/works.ts); TR doluysa en/tr olarak
+  const single = (text: Text) => (text.tr ? text : text.en);
+  const data = {
+    ...(name.en && { name: single(name) }),
+    ...(image && { image, height }),
+    ...(kind.en && { kind: single(kind) }),
+    ...(desc.en && { desc: single(desc) }),
+    // isteğe bağlı; boşken dosyaya hiç yazılmaz
+    ...(url && { url }),
+    gap,
+    createdAt,
+    featured,
+    published,
+  };
+  // neden: js-yaml 80 karakteri aşan metni `>-` ile birden çok satıra katlıyordu; elle okurken ve diff'te metin tek
+  // satır kalsın. gray-matter üçüncü argümanı js-yaml'ın dump seçeneklerine geçiriyor, tipleri bunu bilmiyor.
+  const body = content.trim();
+  const markdown = matter.stringify(body ? `\n${body}\n` : "", data, {
+    lineWidth: -1,
+  } as matter.GrayMatterOption<string, never>);
+  await fs.writeFile(
+    path.join(getProjectDirectory(slug), "index.md"),
+    markdown,
+    "utf8",
+  );
+  return markdown;
 }
 
 function revalidateWorksPaths() {
   revalidatePath("/");
+  revalidatePath("/works", "layout");
   revalidatePath("/editor/works");
 }
 
@@ -188,30 +206,23 @@ async function projectExists(id: string) {
 }
 
 // Neden: Yeni proje tek bir taslak klasörüyle başlar ki görseller ilk andan itibaren gerçek yerine yüklenebilsin;
-// gerçek id kaydedilince updateProject klasörü yeniden adlandırır.
+// gerçek slug kaydedilince updateProject klasörü yeniden adlandırır.
 const draftId = "untitled-project";
 
-// Taslak eksik kaydedilebilir; yayına alınacak proje kartın tüm alanlarını ve gerçek bir id'yi taşımalı.
-function publishProblem(project: {
-  id: string;
-  title: unknown;
-  description: unknown;
-  linkName: unknown;
-  linkUrl: unknown;
-  image: unknown;
-}) {
-  if (project.id === draftId) {
-    return `Yayına almak için önce proje id'sini değiştir; "${draftId}" yayına alınamaz.`;
+// Taslak eksik kaydedilebilir; yayındaki iş sitede eksiksiz görünmeli. Çeviriler isteğe bağlı: yalnızca EN zorunlu.
+// Formdan kaydederken de listeden yayına alırken de aynı kural geçerli.
+function publishProblem(
+  work: Pick<Work, "slug" | "name" | "image" | "kind" | "desc">,
+) {
+  if (work.slug === draftId) {
+    return `Yayına almak için önce slug'ı değiştir; "${draftId}" yayına alınamaz.`;
   }
   const missing = [
-    [project.title, "başlık"],
-    [project.description, "açıklama"],
-    [project.linkName, "link adı"],
-    [project.linkUrl, "link adresi"],
-    [project.image, "kart görseli"],
-  ]
-    .filter(([value]) => !value)
-    .map(([, label]) => label);
+    !work.name.en && "ad",
+    !work.image && "kapak",
+    !work.kind.en && "tür",
+    !work.desc.en && "açıklama",
+  ].filter(Boolean);
   return missing.length
     ? `Yayına almak için eksik: ${missing.join(", ")}.`
     : null;
@@ -220,20 +231,15 @@ function publishProblem(project: {
 // Taslak yoksa oluşturur, varsa yarım kaldığı haliyle açar.
 export async function openDraftProject() {
   const directory = getProjectDirectory(draftId);
-  const markdownPath = path.join(directory, "index.md");
 
-  try {
-    await fs.access(markdownPath);
-  } catch {
-    const now = new Date().toISOString();
+  if (!(await projectExists(draftId))) {
     await fs.mkdir(directory, { recursive: true });
     await fs.writeFile(
-      markdownPath,
-      serializeFrontmatter({
-        id: draftId,
+      path.join(directory, "index.md"),
+      matter.stringify("", {
+        createdAt: new Date().toISOString(),
+        featured: false,
         published: false,
-        createdAt: now,
-        updated: now,
       }),
       "utf8",
     );
@@ -245,68 +251,79 @@ export async function openDraftProject() {
 
 export async function updateProject(_prev: string | null, formdata: FormData) {
   const originalId = assertSafeId(formdata.get("originalId"));
-  const rawId = getString(formdata, "id");
-  const id = slugify(rawId);
-  const title = getString(formdata, "title");
-  const description = getString(formdata, "description");
-  const object = getString(formdata, "object");
-  const linkName = getString(formdata, "linkName", "Visit");
-  const linkUrl = getString(formdata, "linkUrl", "#");
+  const id = slugify(getString(formdata, "id"));
+  const original = getWork(originalId);
+  if (!original) return "Düzenlenen proje bulunamadı.";
+
+  const text = (key: string): Text => ({
+    en: getString(formdata, `${key}.en`),
+    tr: getString(formdata, `${key}.tr`),
+  });
+  const date = getString(formdata, "createdAt");
+  const work = {
+    name: text("name"),
+    kind: text("kind"),
+    desc: text("desc"),
+    // neden: "akaci.tr" gibi şemasız yazılan adres de kabul edilsin; bağlantı olarak çalışması için https eklenir
+    url: getString(formdata, "url").replace(/^(?!https?:\/\/)(?=.)/, "https://"),
+    gap: Math.max(0, Number(getString(formdata, "gap")) || 0),
+    // neden: tarih kutusu yalnızca günü gösterir. Gün değişmediyse (ya da kutu boşsa) dosyadaki değer saatiyle
+    // korunur; yoksa aynı gündeki işlerin (sırası saatle verilmiş) sırası kayıtla bozulurdu. Değiştiyse yeni gün yazılır
+    createdAt: [original.createdAt.slice(0, 10), ""].includes(date)
+      ? original.createdAt
+      : date,
+    featured: formdata.get("featured") === "true",
+    published: formdata.get("published") === "true",
+  };
   const manualContent = getText(formdata, "content");
-  const published = formdata.get("published") === "true";
   const imageFile = formdata.get("image") as File | null;
+  const newCover = imageFile && imageFile.size > 0 ? imageFile : null;
   const notionFile = formdata.get("notion") as File | null;
+
+  // Doğrulama dosyalara dokunmadan önce yapılır; reddedilen kayıt hiçbir şeyi değiştirmez.
+  if (!id) return "Slug boş olamaz.";
+  if (id !== originalId && (await projectExists(id))) {
+    return `"${id}" slug'ı başka bir projede kullanılıyor.`;
+  }
+  if (work.url && !URL.canParse(work.url)) return "Proje adresi geçersiz.";
+  if (work.published) {
+    const problem = publishProblem({
+      ...work,
+      slug: id,
+      image: newCover ? newCover.name : original.image,
+    });
+    if (problem) return problem;
+  }
 
   const originalDirectory = getProjectDirectory(originalId);
   const projectDirectory = getProjectDirectory(id);
 
   try {
-    const originalMarkdownPath = path.join(originalDirectory, "index.md");
-    const markdown = await fs.readFile(originalMarkdownPath, "utf8");
-    const { data } = matter(markdown);
-
-    // Doğrulama dosyalara dokunmadan önce yapılır; reddedilen kayıt hiçbir şeyi değiştirmez.
-    const problem = published
-      ? publishProblem({
-          id,
-          title,
-          description,
-          linkName,
-          linkUrl,
-          image: (imageFile && imageFile.size > 0) || data.image,
-        })
-      : null;
-    if (problem) return problem;
-
     if (id !== originalId) {
-      if (await projectExists(id)) {
-        throw new Error("Bu proje id değeri zaten kullanılıyor.");
-      }
-
       await fs.rename(originalDirectory, projectDirectory);
     }
 
     const assetsDirectory = path.join(projectDirectory, "assets");
-    const markdownPath = path.join(projectDirectory, "index.md");
-    const now = new Date().toISOString();
-    // Neden: Taslağın kart görseli henüz olmayabilir; boş değer frontmatter'a yazılmaz.
-    let imagePath = typeof data.image === "string" ? data.image : "";
+    let image = original.image
+      .split(`/works/${originalId}/`)
+      .join(`/works/${id}/`);
+    let height = original.height;
 
-    imagePath = imagePath.split(`/works/${originalId}/`).join(`/works/${id}/`);
-
-    if (imageFile && imageFile.size > 0) {
-      const imageExtension =
-        path.extname(imageFile.name).toLowerCase() ||
-        path.extname(imagePath) ||
-        ".webp";
-      const imageName = `image${imageExtension}`;
-
-      imagePath = `/works/${id}/${imageName}`;
-
+    if (newCover) {
+      const imageName = `image${path.extname(newCover.name).toLowerCase() || ".webp"}`;
+      // neden: uzantı değişince (webp → png) eski kapak klasörde sahipsiz kalmasın
+      if (image && path.basename(image) !== imageName) {
+        await fs.rm(path.join(projectDirectory, path.basename(image)), {
+          force: true,
+        });
+      }
       await fs.writeFile(
         path.join(projectDirectory, imageName),
-        Buffer.from(await imageFile.arrayBuffer()),
+        Buffer.from(await newCover.arrayBuffer()),
       );
+      image = `/works/${id}/${imageName}`;
+      // kapağın oranı tarayıcıda ölçülür (form.tsx); kartlar ve showcase bu yükseklikle yer ayırır
+      height = Number(getString(formdata, "height")) || height;
     }
 
     const projectData: ProjectImportData = {
@@ -337,23 +354,10 @@ export async function updateProject(_prev: string | null, formdata: FormData) {
       }
     }
 
+    // neden: içerik görselleri klasörün yolunu taşıyor; klasörle birlikte yolları da taşınır
     content = content.split(`/works/${originalId}/`).join(`/works/${id}/`);
 
-    const frontmatter = serializeFrontmatter({
-      id,
-      image: imagePath,
-      title,
-      description,
-      object,
-      linkName,
-      linkUrl,
-      published,
-      createdAt: typeof data.createdAt === "string" ? data.createdAt : now,
-      updated: now,
-    });
-
-    const nextMarkdown = `${frontmatter}${content.trimStart()}\n`;
-    await fs.writeFile(markdownPath, nextMarkdown, "utf8");
+    const nextMarkdown = await writeWork(id, { ...work, image, height }, content);
 
     // Neden: Editörde yüklenip vazgeçilen veya değiştirilen görseller silinir. Kimlik değişikliği ve yol
     // yeniden yazımı bittikten sonra son id ve son metinle çalışır; zip import edildiyse atlanır, çünkü
@@ -371,51 +375,29 @@ export async function updateProject(_prev: string | null, formdata: FormData) {
   }
 
   revalidateWorksPaths();
-  // Neden: Id değişince klasör de değişti; eski ?edit= adresi artık bulunamaz, yeni id'nin formuna gidilir.
+  // Neden: Slug değişince klasör de değişti; eski ?edit= adresi artık bulunamaz, yeni slug'ın formuna gidilir.
   if (id !== originalId) redirect(`/editor/works?edit=${id}`);
   return "Proje güncellendi";
 }
 
-export async function toggleProjectPublished(formdata: FormData) {
+// Listedeki iki bayrak (öne çıkan, yayında) tek tıkla değişir; dosyanın geri kalanı olduğu gibi yeniden yazılır.
+export async function toggleWorkFlag(formdata: FormData) {
   const id = assertSafeId(formdata.get("id"));
-  const published = formdata.get("published") === "true";
-  const markdownPath = path.join(getProjectDirectory(id), "index.md");
-  const markdown = await fs.readFile(markdownPath, "utf8");
-  const { data, content } = matter(markdown);
-  const problem = published
-    ? publishProblem({
-        id,
-        title: data.title,
-        description: data.description,
-        linkName: data.linkName,
-        linkUrl: data.linkUrl,
-        image: data.image,
-      })
-    : null;
+  const flag = formdata.get("flag");
+  if (flag !== "featured" && flag !== "published") {
+    throw new Error("Geçersiz bayrak.");
+  }
+  const work = getWork(id);
+  if (!work) throw new Error("Proje bulunamadı.");
 
-  if (problem) {
-    throw new Error(problem);
+  const { slug, content, ...rest } = work;
+  const next = { ...rest, [flag]: formdata.get("value") === "true" };
+  if (flag === "published" && next.published) {
+    const problem = publishProblem(work);
+    if (problem) throw new Error(problem);
   }
 
-  await fs.writeFile(
-    markdownPath,
-    serializeFrontmatter({
-      id,
-      image: data.image,
-      title: data.title,
-      description: data.description,
-      object: data.object,
-      linkName: data.linkName,
-      linkUrl: data.linkUrl,
-      published,
-      createdAt: data.createdAt,
-      updated: new Date().toISOString(),
-    }) +
-      content.trimStart() +
-      "\n",
-    "utf8",
-  );
-
+  await writeWork(slug, next, content);
   revalidateWorksPaths();
 }
 

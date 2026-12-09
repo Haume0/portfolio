@@ -1,15 +1,16 @@
 ---
-id: "ulasbasaran"
-image: "/works/ulasbasaran/image.webp"
-title: "Ulaş Başaran"
-description: "Personal brand identity and website for Ulaş \"Baso\" Başaran."
-object: "top-left"
-linkName: "Look"
-linkUrl: "https://www.behance.net/gallery/238240259/Ulasbasarancom"
+name: Ulaş Başaran
+image: /works/ulasbasaran/image.webp
+height: 1095
+kind: Brand Identity & Web Design
+desc: Personal brand identity and website for Ulaş "Baso" Başaran.
+url: 'https://www.behance.net/gallery/238240259/Ulasbasarancom'
+gap: 16
+createdAt: '2026-04-25T16:00:00.000Z'
+featured: true
 published: true
-createdAt: "2026-04-25T16:00:00.000Z"
-updated: "2026-04-25T21:53:13.908Z"
 ---
+
 # Proje Tanıtım
 
 ![/works/ulasbasaran/assets/1.png](/works/ulasbasaran/assets/1.png)

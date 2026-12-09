@@ -6,21 +6,29 @@ import Link from "next/link";
 import { useContact } from "@/components/contact";
 import DragWrapper from "@/components/drag-component";
 import WorkCard from "@/components/works/card";
-import type { IProject } from "@/lib/projects";
-import WorksPreview, { useInspect } from "@/components/works/preview";
+import type { Work } from "@/lib/works";
+import Showcase, { useShowcase } from "@/components/works/showcase";
 
-export default function WorksSection(props: { projects: IProject[] }) {
+// Yayındaki bütün işler gelir; bölüm yalnızca öne çıkanları listeler, showcase ise hepsini açabilir (modaldaki
+// "More Works" öne çıkmayan bir işe geçebilir).
+export default function WorksSection(props: { works: (Work & { content: string })[] }) {
   const contact = useContact();
+  const featured = props.works.filter((work) => work.featured);
 
-  const [inspect, setInspect] = useInspect(props.projects);
+  const [showcase, setShowcase] = useShowcase(props.works);
 
   const sectionRef1 = useRef(null);
   const sectionInView1 = useInView(sectionRef1, { once: true });
   return (
     <div className="p-4 sm:p-6 md:p-8 pt-0!">
       <AnimatePresence>
-        {inspect && (
-          <WorksPreview key={inspect.id} onClose={() => setInspect()} project={inspect} />
+        {showcase && (
+          <Showcase
+            key="showcase"
+            work={showcase}
+            works={props.works}
+            onSelect={setShowcase}
+          />
         )}
       </AnimatePresence>
       <section className="bg-works overflow-hidden p-4 sm:p-6 md:p-8 flex flex-col rounded-3xl size-full">
@@ -151,7 +159,7 @@ export default function WorksSection(props: { projects: IProject[] }) {
         </div>
         <DragWrapper>
           <ul className="h-max grid grid-flow-col hidden-scroll grid-rows-1 gap-4 mt-6 overflow-x-auto overflow-y-hidden">
-            {props.projects.map((project, idx) => (
+            {featured.map((work, idx) => (
               <motion.span
                 initial={{
                   transform: "scale(0.4)",
@@ -172,15 +180,14 @@ export default function WorksSection(props: { projects: IProject[] }) {
                   stiffness: 100,
                   delay: 0.6 + idx * 0.2,
                 }}
-                key={idx}
+                key={work.slug}
               >
                 <WorkCard
-                  onInspect={() => setInspect(project)}
-                  object={project.object}
-                  id={project.id}
-                  image={project.image}
-                  title={project.title}
-                  description={project.description}
+                  onInspect={() => setShowcase(work)}
+                  slug={work.slug}
+                  image={work.image}
+                  title={work.name.en}
+                  description={work.desc.en}
                 />
               </motion.span>
             ))}

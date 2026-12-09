@@ -1,11 +1,10 @@
 import { Icon } from "@iconify/react";
 
 export default function WorkCard(props: {
-  id: string;
+  slug: string;
   image: string;
   title: string;
   description: string;
-  object?: string;
   className?: string;
   onInspect: () => void;
 }) {
@@ -15,7 +14,7 @@ export default function WorkCard(props: {
     // etmesi için; draggable=false, native link sürüklemesi DragWrapper'ın kaydırmasını
     // ele geçirmesin diye.
     <a
-      href={`/works/${props.id}`}
+      href={`/works/${props.slug}`}
       draggable={false}
       onClick={(e) => {
         if (e.metaKey || e.ctrlKey) return;
@@ -28,9 +27,8 @@ export default function WorkCard(props: {
         <img
           src={props.image}
           draggable={false}
-          className={`absolute inset-0 object-cover size-full -z-10
-            ${props.object === "top-left" ? "object-top-left" : "object-center"}
-            `}
+          // neden sol üst: kapaklarda tür ve başlık sol üstte yazılı; kırpılınca kesilmesin
+          className="absolute inset-0 object-cover object-top-left size-full -z-10"
           alt={props.title}
         />
         <span className="flex justify-end group/ext size-max ml-auto gap-2">

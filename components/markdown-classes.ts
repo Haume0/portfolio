@@ -1,6 +1,23 @@
 // Neden: Site renderer'ı ve editör aynı blokları aynı görünümle göstermeli; sınıflar tek yerde tutulur.
 export const markdownClasses = {
   root: "space-y-5 max-w-4xl mx-auto p-6",
+  // Showcase'in kanvası, Behance'teki proje modülleri gibi (Cubidron sitesindeki kanvastan). Tek başına duran görseller
+  // (.media) kanvasın tam genişliğinde ve köşesizdir; aralarındaki boşluk işin gap'idir (--module-gap, frontmatter).
+  // 0'da görseller kesintisiz birleşir. Metin blokları en fazla 48rem'lik ortalı bir sütunda, kanvas kenarından ve
+  // görsellerden --pad kadar uzakta okunur. --module-gap ve --pad kanvası kullanan yerde (showcase) tanımlanır.
+  // Blok akış (flex değil): dikey boşluklar birbirine katlanır; çakışan iki boşluktan büyüğü geçerli olur.
+  // neden --frame: görseller kanvasın kenarına sıfır dayanınca çerçevesiz duruyordu; ince bir pay bırakılır. Kanvasın dış
+  // köşesi rounded-3xl (1.5rem); ilk ve son görselin dış köşeleri ona eş merkezli yuvarlanır.
+  canvas: [
+    "p-(--frame) [--frame:0.5rem] sm:[--frame:0.75rem]",
+    "[&>.media:first-child_img]:rounded-t-[calc(1.5rem-var(--frame))] [&>.media:last-child_img]:rounded-b-[calc(1.5rem-var(--frame))]",
+    "[&>*]:mx-[max(var(--pad),calc((100%-48rem)/2))] [&>.media]:mx-0 [&>.media]:my-(--module-gap)",
+    "[&>.media+:not(.media)]:mt-(--pad) [&>:not(.media)+.media]:mt-(--pad)",
+    "[&>.media:first-child]:mt-0! [&>.media:last-child]:mb-0!",
+    "[&>:not(.media):first-child]:mt-(--pad)! [&>:not(.media):last-child]:mb-(--pad)!",
+  ].join(" "),
+  // kanvasta tek başına duran görselin sarmalayıcısı; görselin kendi boşluğu ve köşesi sıfırlanır, aralığı kanvas verir
+  media: "media [&_img]:m-0 [&_img]:block [&_img]:h-auto [&_img]:w-full [&_img]:rounded-none",
   heading: {
     1: "text-3xl sm:text-4xl font-extrabold text-milk mb-6 mt-8 first:mt-0 leading-tight",
     2: "text-2xl sm:text-3xl font-bold text-milk mb-4 mt-6 first:mt-0 leading-tight",

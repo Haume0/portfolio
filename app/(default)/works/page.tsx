@@ -1,6 +1,6 @@
 import Footer from "@/layouts/footer";
 import Header from "@/layouts/header";
-import { getAllProjects } from "@/lib/projects";
+import { getWorks } from "@/lib/works";
 import SliderSection from "../slider-section";
 import WorksIndex from "./works-index";
 import type { Metadata } from "next";
@@ -12,7 +12,6 @@ export const metadata: Metadata = {
 };
 
 export default function Works() {
-  const projects = getAllProjects();
 
   return (
     <>
@@ -20,7 +19,7 @@ export default function Works() {
         <div className="bg-main p-4 sm:p-6 md:p-8 z-50 flex flex-col rounded-3xl w-full relative">
           <Header hideStar />
         </div>
-        <WorksIndex projects={projects} />
+        <WorksIndex works={getWorks()} />
       </div>
       <SliderSection />
       <Footer />

@@ -9,6 +9,8 @@ import { markdownClasses } from "@/components/markdown-classes";
 import { type CalloutIcon, notionRemarkPlugins } from "@/lib/notion-markdown";
 interface MarkdownRendererProps {
   content: string;
+  // showcase'in Behance tarzı kanvası (markdownClasses.canvas); blog ve editör varsayılan düzeni kullanır
+  canvas?: boolean;
 }
 
 const InsideCodeBlock = React.createContext(false);
@@ -70,9 +72,12 @@ const MarkdownImage = ({
   />
 );
 
-export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
+export default function MarkdownRenderer({
+  content,
+  canvas,
+}: MarkdownRendererProps) {
   return (
-    <div className={markdownClasses.root}>
+    <div className={canvas ? markdownClasses.canvas : markdownClasses.root}>
       <ReactMarkdown
         remarkPlugins={notionRemarkPlugins}
         rehypePlugins={[
@@ -159,11 +164,25 @@ export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
           ),
 
           // Paragraphs
-          p: ({ children, node: _, ...props }) => (
-            <p className={markdownClasses.paragraph} {...props}>
-              {children}
-            </p>
-          ),
+          p: ({ children, node, ...props }) => {
+            const only = node?.children.filter(
+              (c) => !(c.type === "text" && !c.value.trim()),
+            );
+            // kanvasta tek başına duran görsel bir modüldür; aralığı kanvas verir
+            if (
+              canvas &&
+              only?.length === 1 &&
+              only[0].type === "element" &&
+              only[0].tagName === "img"
+            ) {
+              return <div className={markdownClasses.media}>{children}</div>;
+            }
+            return (
+              <p className={markdownClasses.paragraph} {...props}>
+                {children}
+              </p>
+            );
+          },
 
           // Links
           a: ({ children, href, node: _, ...props }) => (

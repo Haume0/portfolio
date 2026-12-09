@@ -2,16 +2,43 @@
 
 import { startTransition, useActionState, useState } from "react";
 
-import type { IProject } from "@/lib/projects";
-
 import MarkdownEditor from "@/components/markdown-editor";
+import type { Locale, Work } from "@/lib/works";
 
 import { uploadAsset } from "../assets";
 import { updateProject } from "./action";
 
+// Metin alanı iki kutu: EN (yayın için zorunlu) ve TR (isteğe bağlı). TR boş kalırsa iş tek dilli kaydedilir
+// (lib/works.ts); site şimdilik yalnızca EN gösteriyor.
+function TextFields(props: {
+  name: string;
+  label: string;
+  value: Work["name"];
+  span?: boolean;
+}) {
+  return (["en", "tr"] as Locale[]).map((locale) => (
+    <input
+      key={locale}
+      name={`${props.name}.${locale}`}
+      aria-label={`${props.label} (${locale.toUpperCase()})`}
+      placeholder={
+        locale === "en" ? props.label : `${props.label} (TR, isteğe bağlı)`
+      }
+      defaultValue={props.value[locale]}
+      className={`text-field ${props.span ? "md:col-span-2" : ""} ${locale === "tr" ? "text-white/70" : ""}`}
+    />
+  ));
+}
+
 // Her zaman var olan bir projeyi düzenler; yeni proje "Yeni Proje" ile açılan untitled-project taslağıdır.
-export default function ProjectForm({ project }: { project: IProject }) {
+export default function ProjectForm({
+  project,
+}: {
+  project: Work & { content: string };
+}) {
   const [imageName, setImageName] = useState<string | null>(null);
+  // kapağın 1400px genişlikteki yüksekliği; yeni kapak seçilince tarayıcıda ölçülür
+  const [height, setHeight] = useState(project.height);
   const [notionName, setNotionName] = useState<string | null>(null);
   const [state, action, pending] = useActionState(updateProject, null);
 
@@ -30,51 +57,62 @@ export default function ProjectForm({ project }: { project: IProject }) {
         <span>
           <h2 className="font-extrabold text-4xl sm:text-6xl">Project Edit</h2>
           <p className="font-light text-lg md:text-xl text-white/60 mt-1">
-            Kart bilgilerini, slug'i ve markdown içeriğini güncelle. Taslak
-            eksik alanlarla kaydedilebilir; yayına almak için hepsi gerekli.
+            Kart bilgilerini, slug'ı ve markdown içeriğini güncelle. Taslak
+            eksik alanlarla kaydedilebilir; yayına almak için EN alanları ve
+            kapak gerekli, TR isteğe bağlı.
           </p>
         </span>
       </div>
 
-      <input type="hidden" name="originalId" value={project.id} />
+      <input type="hidden" name="originalId" value={project.slug} />
+      <input type="hidden" name="height" value={height} />
 
       <input
         name="id"
         required
-        placeholder="project-id"
-        defaultValue={project.id}
+        aria-label="Slug"
+        placeholder="project-slug"
+        defaultValue={project.slug}
         className="text-field"
       />
       <input
-        name="title"
-        placeholder="Project title"
-        defaultValue={project.title}
+        name="url"
+        aria-label="Proje adresi"
+        placeholder="https://... (canlı site ya da Behance, isteğe bağlı)"
+        defaultValue={project.url}
         className="text-field"
       />
-      <input
-        name="description"
-        placeholder="Card description"
-        defaultValue={project.description}
-        className="text-field md:col-span-2"
+      <TextFields name="name" label="Project name" value={project.name} />
+      <TextFields name="kind" label="Kind, örn: Web Design" value={project.kind} />
+      <TextFields
+        name="desc"
+        label="Card description"
+        value={project.desc}
+        span
       />
-      <input
-        name="object"
-        placeholder="object position, örn: top-left"
-        defaultValue={project.object}
-        className="text-field md:col-span-2"
-      />
-      <input
-        name="linkName"
-        placeholder="Link name, örn: Visit"
-        defaultValue={project.link.name}
-        className="text-field"
-      />
-      <input
-        name="linkUrl"
-        placeholder="https://..."
-        defaultValue={project.link.url}
-        className="text-field"
-      />
+      <label className="text-field justify-between! gap-4">
+        <span className="text-white/60 shrink-0">Tarih</span>
+        {/* neden yalnızca gün: dosyadaki saat, gün değişmedikçe korunur (action.ts) */}
+        <input
+          type="date"
+          name="createdAt"
+          defaultValue={project.createdAt.slice(0, 10)}
+          className="bg-transparent outline-hidden text-right"
+        />
+      </label>
+      <label className="text-field justify-between! gap-4">
+        <span className="text-white/60 shrink-0">Görseller arası boşluk</span>
+        <span className="flex items-center gap-1">
+          <input
+            type="number"
+            name="gap"
+            min={0}
+            defaultValue={project.gap}
+            className="w-20 bg-transparent outline-hidden text-right tabular-nums"
+          />
+          <small className="text-white/60">px</small>
+        </span>
+      </label>
 
       <label className="group cursor-pointer rounded-3xl bg-body p-4 sm:p-6 flex flex-col gap-4 ease-smooth duration-300">
         <span className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -96,8 +134,14 @@ export default function ProjectForm({ project }: { project: IProject }) {
           className="sr-only"
           name="image"
           accept="image/*"
-          onChange={(event) => {
-            setImageName(event.target.files?.[0]?.name || null);
+          onChange={async (event) => {
+            const file = event.target.files?.[0];
+            setImageName(file?.name || null);
+            if (!file) return;
+            // neden: kartlar ve showcase kapağın yerini oranından ayırır; sunucuda görsel okuyucu yok, oran burada ölçülür
+            const bitmap = await createImageBitmap(file);
+            setHeight(Math.round((1400 * bitmap.height) / bitmap.width));
+            bitmap.close();
           }}
         />
       </label>
@@ -142,21 +186,31 @@ export default function ProjectForm({ project }: { project: IProject }) {
           <MarkdownEditor
             name="content"
             markdown={project.content}
-            upload={uploadAsset.bind(null, "works", project.id)}
+            upload={uploadAsset.bind(null, "works", project.slug)}
           />
         </article>
       </div>
 
-      <label className="font-light text-lg md:text-xl rounded-2xl bg-body py-3 px-4 flex gap-3 items-center md:col-span-2">
-        <input
-          type="checkbox"
-          name="published"
-          value="true"
-          defaultChecked={project.published}
-          className="size-5 accent-white"
-        />
-        Yayında
-      </label>
+      {(
+        [
+          ["featured", "Öne çıkan (ana sayfada görünür)", project.featured],
+          ["published", "Yayında", project.published],
+        ] as const
+      ).map(([name, label, checked]) => (
+        <label
+          key={name}
+          className="font-light text-lg md:text-xl rounded-2xl bg-body py-3 px-4 flex gap-3 items-center"
+        >
+          <input
+            type="checkbox"
+            name={name}
+            value="true"
+            defaultChecked={checked}
+            className="size-5 accent-white"
+          />
+          {label}
+        </label>
+      ))}
 
       <div className="flex md:col-span-2 justify-end">
         <button

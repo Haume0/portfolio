@@ -1,21 +1,21 @@
 import Footer from "@/layouts/footer";
 import Header from "@/layouts/header";
-import { getAllProjects } from "@/lib/projects";
+import { getWorks } from "@/lib/works";
 import Link from "next/link";
 
-import { openDraftProject, toggleProjectPublished } from "./action";
+import { openDraftProject, toggleWorkFlag } from "./action";
 import ProjectForm from "./form";
 import DeleteProjectButton from "./delete-button";
 
 export default async function WorksEditor(props: {
   searchParams: Promise<{ edit?: string | string[] }>;
 }) {
-  const projects = getAllProjects({ includeDrafts: true });
+  const projects = getWorks({ includeDrafts: true });
   const searchParams = await props.searchParams;
   const editId =
     typeof searchParams.edit === "string" ? searchParams.edit : undefined;
   const selectedProject = editId
-    ? projects.find((project) => project.id === editId)
+    ? projects.find((project) => project.slug === editId)
     : undefined;
 
   return (
@@ -33,12 +33,12 @@ export default async function WorksEditor(props: {
               </h1>
               <p className="font-medium text-lg sm:text-xl mt-2">
                 {selectedProject
-                  ? `${selectedProject.title || selectedProject.id} projesini düzenliyorsun. ✦`
+                  ? `${selectedProject.name.en || selectedProject.slug} projesini düzenliyorsun. ✦`
                   : "Yeni projeyi taslak olarak aç, hazır olunca yayına al. ✦"}
               </p>
               <p className="font-light text-lg sm:text-xl max-w-3xl mt-2">
                 Yeni proje untitled-project taslağı olarak açılır; görselleri
-                hemen ekleyebilirsin. Gerçek id'yi verip kaydedince klasör o
+                hemen ekleyebilirsin. Gerçek slug'ı verip kaydedince klasör o
                 adla taşınır. Notion export'u da aynı formdan içeri alınır.
               </p>
             </span>
@@ -57,7 +57,7 @@ export default async function WorksEditor(props: {
             </p>
           )}
           {selectedProject && (
-            <ProjectForm key={selectedProject.id} project={selectedProject} />
+            <ProjectForm key={selectedProject.slug} project={selectedProject} />
           )}
         </section>
 
@@ -80,22 +80,20 @@ export default async function WorksEditor(props: {
             <ul className="flex flex-col gap-4">
               {projects.map((project) => (
                 <li
-                  key={project.id}
+                  key={project.slug}
                   className="bg-dark rounded-3xl p-4 sm:p-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between"
                 >
                   <span className="flex flex-col gap-4 sm:flex-row sm:items-center">
                     <a
-                      href={project.link.url}
-                      target="_blank"
-                      rel="noreferrer"
+                      href={`/editor/works?edit=${project.slug}`}
                       className="relative flex size-32 shrink-0 overflow-hidden rounded-3xl bg-body sm:size-40"
                     >
                       {/* Taslağın kart görseli henüz olmayabilir. */}
                       {project.image ? (
                         <img
                           src={project.image}
-                          alt={project.title}
-                          className="size-full object-cover object-center"
+                          alt={project.name.en}
+                          className="size-full object-cover object-top-left"
                         />
                       ) : (
                         <span className="m-auto px-4 text-center font-light text-white/40">
@@ -115,50 +113,62 @@ export default async function WorksEditor(props: {
                         >
                           {project.published ? "Yayında" : "Taslak"}
                         </span>
+                        {project.featured && (
+                          <span className="font-light text-sm md:text-base rounded-full bg-main py-0.5 px-2">
+                            Öne çıkan
+                          </span>
+                        )}
                         <span className="font-light text-sm md:text-base rounded-full bg-body py-0.5 px-2 text-white/60">
-                          {project.id}
+                          {project.slug}
                         </span>
+                        {project.kind.en && (
+                          <span className="font-light text-sm md:text-base rounded-full bg-body py-0.5 px-2 text-white/60">
+                            {project.kind.en}
+                          </span>
+                        )}
                       </span>
-                      <a
-                        href={project.link.url}
-                        target="_blank"
-                        rel="noreferrer"
+                      <Link
+                        href={`/editor/works?edit=${project.slug}`}
                         className="font-extrabold text-3xl sm:text-5xl hover:text-white/60 ease-smooth duration-300"
                       >
-                        {project.title || project.id}
-                      </a>
+                        {project.name.en || project.slug}
+                      </Link>
                       <p className="font-light text-lg md:text-xl text-white/60 line-clamp-2 max-w-4xl">
-                        {project.description}
+                        {project.desc.en}
                       </p>
                     </span>
                   </span>
 
                   <span className="flex flex-col sm:flex-row lg:flex-col gap-2 lg:items-end">
                     <Link
-                      href={`/editor/works?edit=${project.id}`}
+                      href={`/editor/works?edit=${project.slug}`}
                       className="main-button w-full! sm:w-max!"
                     >
                       Düzenle
                     </Link>
 
-                    <form action={toggleProjectPublished}>
-                      <input type="hidden" name="id" value={project.id} />
-                      <input
-                        type="hidden"
-                        name="published"
-                        value={project.published ? "false" : "true"}
-                      />
-                      <button
-                        type="submit"
-                        className="main-button w-full! sm:w-max!"
-                      >
-                        {project.published ? "Yayından Kaldır" : "Yayına Al"}
-                      </button>
-                    </form>
+                    {(
+                      [
+                        ["featured", project.featured, "Öne Çıkarma", "Öne Çıkar"],
+                        ["published", project.published, "Yayından Kaldır", "Yayına Al"],
+                      ] as const
+                    ).map(([flag, on, offLabel, onLabel]) => (
+                      <form key={flag} action={toggleWorkFlag}>
+                        <input type="hidden" name="id" value={project.slug} />
+                        <input type="hidden" name="flag" value={flag} />
+                        <input type="hidden" name="value" value={on ? "false" : "true"} />
+                        <button
+                          type="submit"
+                          className="main-button w-full! sm:w-max!"
+                        >
+                          {on ? offLabel : onLabel}
+                        </button>
+                      </form>
+                    ))}
 
                     <DeleteProjectButton
-                      id={project.id}
-                      title={project.title || project.id}
+                      id={project.slug}
+                      title={project.name.en || project.slug}
                     />
                   </span>
                 </li>
