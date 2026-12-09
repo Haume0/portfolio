@@ -190,23 +190,32 @@ function WorksGrid({
           ? undefined
           : ({ "--column-y": middleColumnY } as MotionStyle)
       }
-      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mt-12 lg:pb-40 lg:[&>li:nth-child(3n+2)>a]:translate-y-(--column-y)"
+      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mt-12 lg:pb-40 lg:[&>li:nth-child(3n+2)>div>a]:translate-y-(--column-y)"
     >
       {works.map((work, idx) => (
+        // Gözlenen li ölçeklenmez; scale(0.4) içteki div'de. Yoksa observer küçülmüş kutuyu görür ve
+        // kart ancak ortası ekrana girince belirir, hızlı scroll'da boşluk kalır.
         <motion.li
           key={work.slug}
-          // Ana sayfadaki works/tech kartlarıyla aynı giriş: scale(0.4) → 1, satır içinde kademeli
-          initial={{ scale: 0.4, opacity: 0 }}
-          whileInView={{ scale: 1, opacity: 1 }}
-          viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-          transition={{ ...spring, delay: (idx % 3) * 0.2 }}
+          initial="hidden"
+          whileInView="shown"
+          viewport={{ once: true }}
         >
-          {/* kapak oranında, sütun genişliğinde; ana sayfadaki şeritle aynı kart */}
-          <WorkCard
-            work={work}
-            onInspect={() => onInspect(work)}
-            className="w-full aspect-2119/1657"
-          />
+          {/* Ana sayfadaki works/tech kartlarıyla aynı giriş: scale(0.4) → 1, satır içinde kademeli */}
+          <motion.div
+            variants={{
+              hidden: { scale: 0.4, opacity: 0 },
+              shown: { scale: 1, opacity: 1 },
+            }}
+            transition={{ ...spring, delay: (idx % 3) * 0.2 }}
+          >
+            {/* kapak oranında, sütun genişliğinde; ana sayfadaki şeritle aynı kart */}
+            <WorkCard
+              work={work}
+              onInspect={() => onInspect(work)}
+              className="w-full aspect-2119/1657"
+            />
+          </motion.div>
         </motion.li>
       ))}
     </motion.ul>
