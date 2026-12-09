@@ -26,6 +26,9 @@ export default function DragWrapper({
     scrollLeft: 0,
     scrollTop: 0,
   });
+  // Neden: kartlar tıklanınca önizleme açıyor; sürükleyip bırakmak da click üretir.
+  // Birkaç pikselden fazla kaydırıldıysa o click yutulur.
+  const dragged = useRef(false);
 
   const handleDragStart = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
     if (!scrollContainerRef.current) return;
@@ -37,6 +40,7 @@ export default function DragWrapper({
     const scrollTop = slider.scrollTop;
 
     mouseCoords.current = { startX, startY, scrollLeft, scrollTop };
+    dragged.current = false;
     setIsMouseDown(true);
     document.body.style.cursor = "grabbing";
     document.body.style.userSelect = "none";
@@ -71,6 +75,7 @@ export default function DragWrapper({
     const y = e.pageY - slider.offsetTop;
     const walkY = (y - mouseCoords.current.startY) * power;
     const walkX = (x - mouseCoords.current.startX) * power;
+    if (Math.abs(walkX) > 5 || Math.abs(walkY) > 5) dragged.current = true;
 
     slider.scrollLeft = mouseCoords.current.scrollLeft - walkX;
     slider.scrollTop = mouseCoords.current.scrollTop - walkY;
@@ -87,6 +92,12 @@ export default function DragWrapper({
       onMouseUp={handleDragEnd}
       onMouseMove={handleDrag}
       onMouseLeave={handleDragEnd}
+      onClickCapture={(e) => {
+        if (!dragged.current) return;
+        dragged.current = false;
+        e.preventDefault();
+        e.stopPropagation();
+      }}
     >
       {isValidElement(children) ? (
         cloneElement(children, {
