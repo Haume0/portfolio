@@ -155,7 +155,13 @@ export default function Showcase({
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const others = works.filter((w) => w.slug !== work.slug);
+  // neden sınırlı: iş sayısı arttıkça bölüm modalın sonunu kaplamasın. 6, 2 ve 3 kolonlu gridi tam satır doldurur.
+  // Açık işten sonrakiler sırayla (sona gelince baştan) alınır; her işte aynı ilk 6 iş tekrar etmesin.
+  const index = works.findIndex((w) => w.slug === work.slug);
+  const others = [...works.slice(index + 1), ...works.slice(0, index)].slice(
+    0,
+    6,
+  );
 
   return (
     <motion.dialog
