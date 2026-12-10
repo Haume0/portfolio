@@ -9,9 +9,19 @@ const nextConfig: NextConfig = {
     },
   },
   images: {
-    // showcase'teki "Visit" butonunun favicon'u (components/works/showcase.tsx); yalnızca Google'ın favicon servisi
+    // showcase'teki "Visit" butonunun favicon'u (components/works/showcase.tsx); yalnızca Google'ın ve
+    // DuckDuckGo'nun favicon servisi
     remotePatterns: [
-      { protocol: "https", hostname: "www.google.com", pathname: "/s2/favicons" },
+      {
+        protocol: "https",
+        hostname: "www.google.com",
+        pathname: "/s2/favicons",
+      },
+      {
+        protocol: "https",
+        hostname: "icons.duckduckgo.com",
+        pathname: "/ip3/**",
+      },
     ],
   },
 };

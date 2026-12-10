@@ -16,25 +16,33 @@ const spring = { type: "spring", damping: 25, stiffness: 100 } as const;
 const railButton =
   "main-button bg-dark! hover:bg-white! focus-visible:bg-white! p-0! size-12! sm:size-12! text-xl outline-none";
 
-// İşin canlı sitesinin ikonu, Google'ın favicon servisinden. Google bulamazsa (henüz görmediği yeni siteler) ok.
+// İşin canlı sitesinin ikonu: önce Google'ın favicon servisi, bulamazsa DuckDuckGo'nunki, o da bulamazsa ok.
 // neden next/image: istek ziyaretçinin tarayıcısından değil sunucudan gider ve önbelleklenir, ziyaretçinin IP'si
-// Google'a gitmez. Google bulamadığında dünya ikonunu 404'le döndürüyor; optimizer 404'ü hata sayar, onError oka geçer.
-// Cubidron sitesi bulamayınca sitenin kendi /favicon.ico'suna da bakıyor; burada yok, çünkü her alan adına izin
-// vermek görsel optimizer'ı herkese açık bir proxy yapardı (next.config.ts'te yalnızca Google'a izin var).
+// servislere gitmez. İki servis de bulamadığında yer tutucu ikonu 404'le döndürüyor; optimizer 404'ü hata sayar,
+// onError sıradakine geçer.
+// neden DuckDuckGo: Google yalnızca kendi taradığı sitelerin ikonunu verir (yeni siteler 404); DuckDuckGo siteden
+// kendisi çeker. Bot korumalı sitelerde (ör. Cloudflare arkasındaki akaci.tr) o da bazen engelleniyor, yine ok kalır.
+// Cubidron sitenin kendi /favicon.ico'suna da bakıyor; burada yok, çünkü her alan adına izin vermek görsel optimizer'ı
+// herkese açık bir proxy yapardı (next.config.ts ve netlify.toml'da yalnızca bu iki servise izin var).
 function SiteIcon({ url }: { url: string }) {
   // neden www'suz: Google bazı siteleri yalnızca çıplak alan adıyla tanıyor (www.fedefood.com 404, fedefood.com 200)
   const domain = new URL(url).hostname.replace(/^www\./, "");
-  const [failed, setFailed] = useState(false);
-  if (failed) return <Icon icon="ion:arrow-up-right" aria-hidden />;
+  const sources = [
+    `https://www.google.com/s2/favicons?domain=${domain}&sz=64`,
+    `https://icons.duckduckgo.com/ip3/${domain}.ico`,
+  ];
+  const [failed, setFailed] = useState(0);
+  if (failed >= sources.length)
+    return <Icon icon="ion:arrow-up-right" aria-hidden />;
   return (
     <Image
-      src={`https://www.google.com/s2/favicons?domain=${domain}&sz=64`}
+      src={sources[failed]}
       alt=""
       // neden 64: optimizer görüntülenen boyuta göre küçük kopya üretiyordu ve ikon bulanıktı; kaynak 64px'ten
       // aşağı küçültülmesin, boyutu CSS belirler
       width={64}
       height={64}
-      onError={() => setFailed(true)}
+      onError={() => setFailed(failed + 1)}
       className="size-7 object-contain"
     />
   );
