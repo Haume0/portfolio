@@ -4,13 +4,18 @@ import type { Work } from "@/lib/works";
 // İş kartı; ana sayfadaki şerit ve /works ızgarası aynı kartı kullanır, boyutunu (genişlik, oran) className verir.
 // Dinlenmede yalnızca kapak; hover/focus'ta kapak küçülüp ad ve açıklamayı alttan açar, kapağın üstünde tür ve
 // "View Project" belirir. Kart oranı sabit (border-box), padding değişse de dış boyut aynı kalır ve yerleşim zıplamaz.
+// compact: showcase'in "More Works" gibi dar ızgaralar için; aynı davranış, ama açıklama ve "View Project" yok, metin
+// alanı tek satırlık ada iner ve paylar küçülür. neden: dar kartta 6rem'lik metin alanı kapağı ezip etiketleri üst üste
+// bindiriyordu.
 export default function WorkCard({
   work,
   onInspect,
+  compact = false,
   className = "",
 }: {
   work: Work;
   onInspect: () => void;
+  compact?: boolean;
   className?: string;
 }) {
   return (
@@ -26,10 +31,12 @@ export default function WorkCard({
         e.preventDefault();
         onInspect();
       }}
-      className={`group flex flex-col gap-3 p-0 hover:p-3 focus-visible:p-3 rounded-3xl bg-dark text-left overflow-hidden cursor-pointer transition-[padding,box-shadow] ease-smooth duration-500 outline-none focus-visible:ring-4 focus-visible:ring-white ${className}`}
+      className={`group flex flex-col p-0 ${compact ? "gap-2 hover:p-2 focus-visible:p-2 rounded-2xl" : "gap-3 hover:p-3 focus-visible:p-3 rounded-3xl"} bg-dark text-left overflow-hidden cursor-pointer transition-[padding,box-shadow] ease-smooth duration-500 outline-none focus-visible:ring-4 focus-visible:ring-white ${className}`}
     >
       {/* Yüzde yerine sabit pay: kart genişliği değişse de metin alanı hep sığar */}
-      <span className="relative block w-full h-full shrink-0 rounded-2xl overflow-hidden ease-smooth duration-500 group-hover:h-[calc(100%-6rem)] group-focus-visible:h-[calc(100%-6rem)]">
+      <span
+        className={`relative block w-full h-full shrink-0 overflow-hidden ease-smooth duration-500 ${compact ? "rounded-xl group-hover:h-[calc(100%-2.25rem)] group-focus-visible:h-[calc(100%-2.25rem)]" : "rounded-2xl group-hover:h-[calc(100%-6rem)] group-focus-visible:h-[calc(100%-6rem)]"}`}
+      >
         <img
           src={work.image}
           alt={work.name.en}
@@ -40,15 +47,23 @@ export default function WorkCard({
         />
         {/* işin türü; dinlenmede kapak temiz kalsın diye "View Project" gibi yalnızca hover/odakta */}
         {work.kind.en && (
-          <span className="absolute bottom-3 left-3 h-7 px-3 text-xs flex items-center rounded-full bg-black/50 text-white backdrop-blur-xl opacity-0 -translate-x-4 ease-smooth duration-500 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0">
+          <span
+            className={`absolute ${compact ? "bottom-2 left-2" : "bottom-3 left-3"} h-7 px-3 text-xs flex items-center rounded-full bg-black/50 text-white backdrop-blur-xl opacity-0 -translate-x-4 ease-smooth duration-500 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0`}
+          >
             {work.kind.en}
           </span>
         )}
-        <span className="absolute top-3 right-3 flex items-center gap-2">
-          <span className="h-12 px-5 flex items-center rounded-full bg-black/50 text-white backdrop-blur-xl opacity-0 translate-x-4 ease-smooth duration-500 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0">
-            View Project
-          </span>
-          <span className="size-12 rounded-full bg-dark/50 backdrop-blur-xl text-2xl text-white flex items-center justify-center">
+        <span
+          className={`absolute flex items-center gap-2 ${compact ? "top-2 right-2" : "top-3 right-3"}`}
+        >
+          {!compact && (
+            <span className="h-12 px-5 flex items-center rounded-full bg-black/50 text-white backdrop-blur-xl opacity-0 translate-x-4 ease-smooth duration-500 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0">
+              View Project
+            </span>
+          )}
+          <span
+            className={`${compact ? "size-9 text-lg" : "size-12 text-2xl"} rounded-full bg-dark/50 backdrop-blur-xl text-white flex items-center justify-center`}
+          >
             <Icon
               icon="ion:arrow-forward"
               className="ease-in-out duration-300 group-hover:-rotate-45"
@@ -56,12 +71,20 @@ export default function WorkCard({
           </span>
         </span>
       </span>
-      <span className="flex flex-col min-w-0 px-2">
-        <span className="font-bold text-2xl line-clamp-1">{work.name.en}</span>
-        <span className="font-light text-base text-milk/70 line-clamp-2">
-          {work.desc.en}
+      {compact ? (
+        <span className="px-1 font-bold text-lg leading-7 truncate">
+          {work.name.en}
         </span>
-      </span>
+      ) : (
+        <span className="flex flex-col min-w-0 px-2">
+          <span className="font-bold text-2xl line-clamp-1">
+            {work.name.en}
+          </span>
+          <span className="font-light text-base text-milk/70 line-clamp-2">
+            {work.desc.en}
+          </span>
+        </span>
+      )}
     </a>
   );
 }

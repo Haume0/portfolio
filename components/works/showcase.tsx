@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useContact } from "@/components/contact";
 import MarkdownRenderer from "@/components/md-renderer";
+import WorkCard from "@/components/works/card";
 import type { Work } from "@/lib/works";
 
 type ShowcaseWork = Work & { content: string };
@@ -340,31 +341,13 @@ export default function Showcase({
             <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {others.map((other) => (
                 <li key={other.slug}>
-                  {/* neden <a>: arama motorları yalnızca href'li linkleri takip eder; tıklama modalda işi değiştirir */}
-                  <a
-                    href={`/works/${other.slug}`}
-                    onClick={(e) => {
-                      if (e.metaKey || e.ctrlKey) return;
-                      e.preventDefault();
-                      onSelect(other);
-                    }}
-                    className="group block rounded-2xl outline-none focus-visible:ring-4 focus-visible:ring-white"
-                  >
-                    <span className="block overflow-hidden rounded-2xl bg-body">
-                      <img
-                        src={other.image}
-                        alt=""
-                        loading="lazy"
-                        className="aspect-[1400/1094] w-full object-cover object-top-left ease-smooth duration-500 group-hover:scale-[1.03]"
-                      />
-                    </span>
-                    <span className="mt-3 flex justify-between gap-4 text-sm sm:text-base">
-                      <b className="font-bold truncate">{other.name.en}</b>
-                      <span className="text-milk/60 shrink-0">
-                        {other.kind.en}
-                      </span>
-                    </span>
-                  </a>
+                  {/* /works ızgarasıyla aynı kart ve oran, dar sütunlar için compact; tıklama modalda işi değiştirir */}
+                  <WorkCard
+                    work={other}
+                    onInspect={() => onSelect(other)}
+                    compact
+                    className="w-full aspect-2119/1657"
+                  />
                 </li>
               ))}
             </ul>
