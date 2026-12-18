@@ -1,3 +1,5 @@
+import EditorHeader from "./header";
+
 export default function Layout({
   children,
 }: Readonly<{
@@ -7,5 +9,13 @@ export default function Layout({
     const { notFound } = require("next/navigation");
     notFound();
   }
-  return <>{children}</>;
+  // Editörün çerçevesi: kendi header'ı, altında paneller 1rem arayla; sitenin Header ve Footer'ı burada yok
+  return (
+    <div className="min-h-dvh">
+      <EditorHeader />
+      <main className="flex flex-col gap-4 px-4 pb-4 sm:px-6 sm:pb-6 md:px-8 md:pb-8">
+        {children}
+      </main>
+    </div>
+  );
 }
