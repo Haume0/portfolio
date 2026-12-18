@@ -108,7 +108,9 @@ export default function RootLayout({
         className={`${sora.variable} ${lato.variable} ${jbmono.variable} relative bg-body overflow-x-clip text-milk font-sora antialiased`}
       >
         <div
-          className="absolute inset-0 z-999 w-screen h-full pointer-events-none mix-blend-overlay"
+          // neden editörde gizli: mix-blend-overlay her karede alttaki hareketi yeniden harmanlıyor, editördeki plak
+          // yığınının 3B animasyonu takılıyordu; kapatınca akıcılaştı. Editör yalnızca localhost'ta açılır, doku orada gerekmez
+          className="absolute inset-0 z-999 w-screen h-full pointer-events-none mix-blend-overlay [body:has([data-editor])_&]:hidden"
           style={{
             background: `url("/grain.webp") repeat`,
           }}
