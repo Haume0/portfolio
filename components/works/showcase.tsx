@@ -101,10 +101,6 @@ export default function Showcase({
   // neden ref'te başlık: modal içinde başka işe geçilmiş olabilir; cleanup ilk açılan işi görür
   const toContact = useRef<string | null>(null);
   const [copied, setCopied] = useState(false);
-  const headerRef = useRef<HTMLElement>(null);
-  const [headerHeight, setHeaderHeight] = useState(0);
-  // başlığın altındaki ilk modül kapaktır; en-boy oranı kolon genişliğini belirler (aşağıda maxWidth)
-  const ratio = 1400 / work.height;
 
   // neden: showModal dialog'u top layer'a alır; arkadaki sayfa inert olur, odak modalda kalır
   // biome-ignore lint/correctness/useExhaustiveDependencies: yalnızca açılışta ve kapanışta çalışır
@@ -131,17 +127,6 @@ export default function Showcase({
           focusVisible: false,
         } as FocusOptions);
     };
-  }, []);
-
-  // başlık yüksekliği kolon genişliğini belirler (aşağıda maxWidth); başlık daraldıkça satır kırıp uzayabilir
-  useEffect(() => {
-    const header = headerRef.current;
-    if (!header) return;
-    const observer = new ResizeObserver(() =>
-      setHeaderHeight(header.offsetHeight),
-    );
-    observer.observe(header);
-    return () => observer.disconnect();
   }, []);
 
   // modal içinde başka işe geçince yeni iş baştan okunur
@@ -203,16 +188,14 @@ export default function Showcase({
         }}
         transition={{ ...spring, delay: 0.1 }}
         data-dismiss
-        // Başlık + kapak ilk ekrana kırpılmadan sığsın diye kolon genişliği, üst boşluk, başlık, kapağın altındaki
-        // boşluk (--gap) ve altta görünecek pay (5rem) düşülen yükseklikten kapağın oranıyla hesaplanır. neden: altındaki
-        // içerik ilk ekranda biraz görünmezse modalın kaydırılabildiği anlaşılmıyor. Dikey (oranı 1'in altında) bir kapak
-        // zaten ekrana sığmaz; onu sığdırmak kolonu daraltırdı, o durumda tam genişlik kullanılır. Kanvas ve diğer işler
-        // aynı kolonda olduğundan hepsi aynı genişlikte kalır.
+        // Başlık + kapak ilk ekrana kırpılmadan sığsın diye kolon genişliği, üst boşluk, başlık payı (7rem), kapağın
+        // altındaki boşluk (--gap) ve altta görünecek pay (5rem) düşülen yükseklikten kapak oranıyla (1400/1095)
+        // hesaplanır. neden: altındaki içerik ilk ekranda biraz görünmezse modalın kaydırılabildiği anlaşılmıyor.
+        // neden sabit: başlığın ölçülen yüksekliği ve kapağın oranı kullanıldığında açıklaması uzun iş daha dar
+        // açılıyordu; genişlik yalnızca ekrana bağlı, her işte aynı. Kanvas ve diğer işler aynı kolonda.
         style={{
           maxWidth:
-            ratio < 1
-              ? "84rem"
-              : `min(84rem, calc((100dvh - var(--pt) - ${headerHeight}px - 2 * var(--gap) - 5rem) * ${ratio} + 2 * var(--px)))`,
+            "min(84rem, calc((100dvh - var(--pt) - 7rem - 2 * var(--gap) - 5rem) * 1.28 + 2 * var(--px)))",
         }}
         // ray masaüstünde sağdaki payda (--px) durur; kolon ortada kalsın diye iki yana aynı pay bırakılır.
         // --gap kapak, kanvas ve diğer işler arası boşluk; --pad gövdedeki metnin iç payı.
@@ -296,7 +279,7 @@ export default function Showcase({
         </div>
 
         {/* Ray mobilde sağ üstte; başlık onunla çakışmasın diye --pt mobilde daha büyük */}
-        <header ref={headerRef} className="flex flex-col gap-2">
+        <header className="flex flex-col gap-2">
           {work.kind.en && (
             <p className="text-base sm:text-lg text-milk/60">{work.kind.en}</p>
           )}
