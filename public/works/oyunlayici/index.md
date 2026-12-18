@@ -6,7 +6,7 @@ kind: Website Redesign
 desc: 'Website redesign for Oyunlayıcı, a game server hosting provider.'
 url: 'https://oyunlayici.com/'
 gap: 16
-createdAt: '2026-04-25T14:00:00.000Z'
+createdAt: '2024-07-29'
 featured: true
 published: true
 ---

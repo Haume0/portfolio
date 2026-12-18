@@ -6,7 +6,7 @@ kind: Website Redesign
 desc: Website redesign for the Hostlayıcı hosting platform.
 url: 'https://hostlayici.com'
 gap: 16
-createdAt: '2026-04-25T20:00:00.000Z'
+createdAt: '2026-02-28'
 featured: true
 published: true
 ---

@@ -6,7 +6,7 @@ kind: Web Design
 desc: 'A playful grocery-cart rental website, designed as a school project.'
 url: 'https://www.behance.net/gallery/215917075/Rent-A-Cart'
 gap: 16
-createdAt: '2026-04-25T12:00:00.000Z'
+createdAt: '2025-01-02'
 featured: true
 published: true
 ---

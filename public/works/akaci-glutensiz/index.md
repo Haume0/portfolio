@@ -6,7 +6,7 @@ kind: Web Design & Development
 desc: Web design & development for a gluten-free online store.
 url: 'https://akaci.tr'
 gap: 16
-createdAt: '2026-11-07T19:49:01.764Z'
+createdAt: '2026-09-29'
 featured: true
 published: true
 ---

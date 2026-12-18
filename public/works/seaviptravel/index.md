@@ -6,7 +6,7 @@ kind: Brand Identity & Web Design
 desc: 'Brand identity, UI/UX design and development for a VIP transfer service.'
 url: 'https://seaviptravel.com'
 gap: 16
-createdAt: '2026-04-25T13:00:00.000Z'
+createdAt: '2024-04-06'
 featured: true
 published: true
 ---

@@ -6,7 +6,7 @@ kind: Web Development
 desc: Website development for CharmQuell's game studio.
 url: 'https://quellstudios.com/'
 gap: 16
-createdAt: '2026-04-25T15:00:00.000Z'
+createdAt: '2024-06-07'
 featured: true
 published: true
 ---

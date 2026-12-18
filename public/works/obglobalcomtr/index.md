@@ -6,7 +6,7 @@ kind: Web Design & Development
 desc: Corporate web design & development for OB Global.
 url: 'https://obglobal.com.tr'
 gap: 16
-createdAt: '2026-04-25T17:00:00.000Z'
+createdAt: '2025-09-17'
 featured: true
 published: true
 ---

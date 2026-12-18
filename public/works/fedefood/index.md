@@ -6,7 +6,7 @@ kind: Web Design & Development
 desc: Web design & development for FedeFood's product and brand catalog.
 url: 'https://www.fedefood.com'
 gap: 16
-createdAt: '2026-04-25T19:00:00.000Z'
+createdAt: '2026-03-03'
 featured: true
 published: true
 ---

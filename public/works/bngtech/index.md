@@ -6,7 +6,7 @@ kind: Web Design & Development
 desc: 'Web design & development for BNG Tech, Turkey''s distributor of Carpigiani gelato machines.'
 url: 'https://www.bng-tech.com'
 gap: 16
-createdAt: '2026-04-25T18:00:00.000Z'
+createdAt: '2025-12-03'
 featured: true
 published: true
 ---
