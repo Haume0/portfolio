@@ -42,8 +42,7 @@ export default function EditorPage() {
   return (
     <section
       aria-labelledby="h-editor"
-      // neden clamp: cubidron Panel'inin iç boşluğu (--pad)
-      className="flex flex-col gap-8 rounded-3xl bg-main p-[clamp(calc(var(--spacing)*5),3vw,calc(var(--spacing)*12))]"
+      className="flex flex-col gap-8 rounded-3xl bg-main p-4 sm:p-6 md:p-8"
     >
       <div className="grid gap-5 md:grid-cols-[1.25fr_1fr] md:items-end md:gap-12">
         <h1
@@ -68,13 +67,14 @@ export default function EditorPage() {
           // kesiliyordu; kartın alt kenarında kesilsinler. neden yalnızca alttan: öne devrilen kapak perspektifte birkaç
           // piksel genişliyor, yandan da kırpınca geniş ekranda kartın kenarına dayanıp kesiliyordu; taşan pay kartlar
           // arasındaki boşluğa düşer
-          className="overflow-y-clip"
+          // @container: yığının perspektifi kartın genişliğinden hesaplanır (aşağıda cqi)
+          className="overflow-y-clip @container"
         >
           {/* Plak kasası (cubidron admin'indeki yığının aynısı): kapaklar üst üste biner, her birinin üst ucu görünür. Uca
               gelince öndekiler parmakla aralanmış gibi alt kenarlarından öne devrilir ve düz aşağı kayar; arkadaki kapak
               açığa çıkar. neden yana dönüş yok: çekmecedeki plak sağa sola gidemez, denenince yapay duruyordu.
               neden margin yüzdesi: dikey margin'in yüzdesi kabın genişliğinden hesaplanır, kapak da tam genişlikte
-              olduğundan -100%*1094/1400 tam bir kapak yüksekliğidir; yığın 7 birimlik (cubidron'da 1.75rem) uçlarla dizilir (bütün işler sığsın
+              olduğundan -100%*1094/1400 tam bir kapak yüksekliğidir; yığın 1.75rem'lik uçlarla dizilir (bütün işler sığsın
               diye ince; ad etiketi uca sığıyor).
               neden translate: kayanlar yerleşimi değiştirmez, kart hover'da uzayıp zıplamaz. %92: devrilen kapak
               perspektifte kısalır, tam boy kaydırınca açılan kapağın altında boşluk kalıyordu. Kayan her kapağın yine ucu
@@ -83,8 +83,11 @@ export default function EditorPage() {
               neden son 10: cubidron'daki yığın 10 işle ekrana sığıyor; 24 işle kart ekrandan uzun oluyor, devrilen
               kapaklar görüş alanının dışında kalıp animasyon kayboluyordu. Tamamı Works sayfasında, başlıktaki sayı
               hepsini sayar. */}
-          {/* cubidron'daki perspektifin aynısı: 90rem (layout'taki --spacing ile 360 birim) */}
-          <ul className="perspective-[calc(var(--spacing)*360)]">
+          {/* neden cqi: perspektif kartın genişliğine bağlı. cubidron'daki 90rem burada kısa kalıyordu: portfolio'nun kök
+              fontu daha küçük, editörde genişlik sınırı yok, kartlar geniş ekranda büyüyor. neden 350: cubidron'da
+              masaüstünde perspektif kapak genişliğinin ~3,4 katı; aynı derinlik hissi için aynı oran. 450'de devrilme
+              yassı kalıyordu. */}
+          <ul className="perspective-[350cqi]">
             {/* neden ters: getWorks en yeniyi başa koyar; yığında en önde (en altta, tamamı görünen) en yeni iş durmalı */}
             {works
               .slice(0, 10)
@@ -94,7 +97,7 @@ export default function EditorPage() {
                   key={work.slug}
                   // neden açık eğri: cubidron'un temasında ease-in-out (0.42,0,0.58,1), yani yavaş başlayıp yavaş biter;
                   // portfolio'daki Tailwind varsayılanı (0.4,0,0.2,1) hızın çoğunu başta verdiği için kapaklar fırlıyordu
-                  className="relative origin-bottom transition-[translate,transform] duration-300 ease-[cubic-bezier(0.42,0,0.58,1)] not-first:mt-[calc(var(--spacing)*7_-_100%*1094/1400)] [&:focus-within~li]:translate-y-[calc(92%_-_var(--spacing)*7)] [&:focus-within~li]:[transform:rotateX(-18deg)] [&:hover~li]:translate-y-[calc(92%_-_var(--spacing)*7)] [&:hover~li]:[transform:rotateX(-18deg)]"
+                  className="relative origin-bottom transition-[translate,transform] duration-300 ease-[cubic-bezier(0.42,0,0.58,1)] not-first:mt-[calc(1.75rem_-_100%*1094/1400)] [&:focus-within~li]:translate-y-[calc(92%_-_1.75rem)] [&:focus-within~li]:[transform:rotateX(-18deg)] [&:hover~li]:translate-y-[calc(92%_-_1.75rem)] [&:hover~li]:[transform:rotateX(-18deg)]"
                 >
                   {/* yukarı düşen gölge alttaki kapağı üsttekinden ayırır; kapak üstteki kapağın üstünde durur */}
                   <Link
