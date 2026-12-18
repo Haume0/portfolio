@@ -33,9 +33,10 @@ export default function WorkCard({
       }}
       className={`group flex flex-col p-0 ${compact ? "gap-2 hover:p-2 focus-visible:p-2 rounded-2xl" : "gap-3 hover:p-3 focus-visible:p-3 rounded-3xl"} bg-dark text-left overflow-hidden cursor-pointer transition-[padding,box-shadow] ease-smooth duration-500 outline-none focus-visible:ring-4 focus-visible:ring-white ${className}`}
     >
-      {/* Yüzde yerine sabit pay: kart genişliği değişse de metin alanı hep sığar */}
+      {/* Yüzde yerine sabit pay animasyonu taşır; hover'daki shrink ise metin o paydan uzun kalırsa (font metrikleri,
+          iki satır açıklama) kapağı biraz daha küçültür. neden: yalnız sabit payla açıklamanın 2. satırı kırpılıyordu. */}
       <span
-        className={`relative block w-full h-full shrink-0 overflow-hidden ease-smooth duration-500 ${compact ? "rounded-xl group-hover:h-[calc(100%-2.25rem)] group-focus-visible:h-[calc(100%-2.25rem)]" : "rounded-2xl group-hover:h-[calc(100%-6rem)] group-focus-visible:h-[calc(100%-6rem)]"}`}
+        className={`relative block w-full h-full shrink-0 group-hover:shrink group-focus-visible:shrink overflow-hidden ease-smooth duration-500 ${compact ? "rounded-xl group-hover:h-[calc(100%-2.25rem)] group-focus-visible:h-[calc(100%-2.25rem)]" : "rounded-2xl group-hover:h-[calc(100%-6rem)] group-focus-visible:h-[calc(100%-6rem)]"}`}
       >
         <img
           src={work.image}
@@ -72,11 +73,13 @@ export default function WorkCard({
         </span>
       </span>
       {compact ? (
-        <span className="px-1 font-bold text-lg leading-7 truncate">
+        <span className="shrink-0 px-1 font-bold text-lg leading-7 truncate">
           {work.name.en}
         </span>
       ) : (
-        <span className="flex flex-col min-w-0 px-2">
+        // neden shrink-0: line-clamp'li satırlar overflow:hidden olduğundan min-height'ları 0'a iner; metin de
+        // küçülebilirse sığmayan alanı kapakla paylaşıp 2. satırı yine kırpar. Küçülen yalnızca kapak olmalı.
+        <span className="shrink-0 flex flex-col min-w-0 px-2">
           <span className="font-bold text-2xl line-clamp-1">
             {work.name.en}
           </span>
