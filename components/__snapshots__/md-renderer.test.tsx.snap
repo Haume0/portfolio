@@ -173,7 +173,7 @@ exports[`MarkdownRenderer public/works/akaci-glutensiz/index.md 1`] = `
 <p class="text-milk/80 text-base sm:text-lg leading-relaxed mb-4"><img src="/works/akaci-glutensiz/assets/cheese-burger-aka.png" alt="Cheese Burger _ AKAÇİ.png" class="rounded-xl max-w-full h-auto my-4" loading="lazy"/></p></div>"
 `;
 
-exports[`MarkdownRenderer public/works/basolauncher/index.md 1`] = `"<div class="space-y-5 max-w-4xl mx-auto p-6"><p class="text-milk/80 text-base sm:text-lg leading-relaxed mb-4"><img src="/works/basolauncher/assets/basolauncher.webp" alt="Baso Launcher" class="rounded-xl max-w-full h-auto my-4" loading="lazy"/></p></div>"`;
+exports[`MarkdownRenderer public/works/basolauncher/index.md 1`] = `"<div class="space-y-5 max-w-4xl mx-auto p-6"></div>"`;
 
 exports[`MarkdownRenderer public/works/bilentropy/index.md 1`] = `"<div class="space-y-5 max-w-4xl mx-auto p-6"></div>"`;
 
@@ -184,7 +184,7 @@ exports[`MarkdownRenderer public/works/bngtech/index.md 1`] = `
 <p class="text-milk/80 text-base sm:text-lg leading-relaxed mb-4"><img src="/works/bngtech/assets/videolar.webp" alt="/works/bngtech/assets/videolar.webp" class="rounded-xl max-w-full h-auto my-4" loading="lazy"/></p></div>"
 `;
 
-exports[`MarkdownRenderer public/works/elesyalauncher/index.md 1`] = `"<div class="space-y-5 max-w-4xl mx-auto p-6"><p class="text-milk/80 text-base sm:text-lg leading-relaxed mb-4"><img src="/works/elesyalauncher/assets/elesyalauncher.webp" alt="Elsya Launcher" class="rounded-xl max-w-full h-auto my-4" loading="lazy"/></p></div>"`;
+exports[`MarkdownRenderer public/works/elesyalauncher/index.md 1`] = `"<div class="space-y-5 max-w-4xl mx-auto p-6"></div>"`;
 
 exports[`MarkdownRenderer public/works/fedefood/index.md 1`] = `
 "<div class="space-y-5 max-w-4xl mx-auto p-6"><p class="text-milk/80 text-base sm:text-lg leading-relaxed mb-4"><img src="/works/fedefood/assets/screencapture-fedefood-2026-05-02-03-34-16.webp" alt="/works/fedefood/assets/screencapture-fedefood-2026-05-02-03-34-16.webp" class="rounded-xl max-w-full h-auto my-4" loading="lazy"/></p>
@@ -193,7 +193,7 @@ exports[`MarkdownRenderer public/works/fedefood/index.md 1`] = `
 <p class="text-milk/80 text-base sm:text-lg leading-relaxed mb-4"><img src="/works/fedefood/assets/screencapture-fedefood-hakkimizda-2026-05-02-03-35-05.webp" alt="/works/fedefood/assets/screencapture-fedefood-hakkimizda-2026-05-02-03-35-05.webp" class="rounded-xl max-w-full h-auto my-4" loading="lazy"/></p></div>"
 `;
 
-exports[`MarkdownRenderer public/works/haumebranding/index.md 1`] = `"<div class="space-y-5 max-w-4xl mx-auto p-6"><p class="text-milk/80 text-base sm:text-lg leading-relaxed mb-4"><img src="/works/haumebranding/assets/bf10fd194982797-66055110bfb86.webp" alt="bf10fd194982797.66055110bfb86.webp" class="rounded-xl max-w-full h-auto my-4" loading="lazy"/></p></div>"`;
+exports[`MarkdownRenderer public/works/haumebranding/index.md 1`] = `"<div class="space-y-5 max-w-4xl mx-auto p-6"></div>"`;
 
 exports[`MarkdownRenderer public/works/hostiva-logo/index.md 1`] = `"<div class="space-y-5 max-w-4xl mx-auto p-6"><p class="text-milk/80 text-base sm:text-lg leading-relaxed mb-4"><img src="/works/hostiva-logo/assets/presentation.png" alt="/works/hostiva-logo/assets/presentation.png" class="rounded-xl max-w-full h-auto my-4" loading="lazy"/></p></div>"`;
 
@@ -207,31 +207,17 @@ exports[`MarkdownRenderer public/works/hostlayici/index.md 1`] = `
 <p class="text-milk/80 text-base sm:text-lg leading-relaxed mb-4"><img src="/works/hostlayici/assets/screencapture-hostlayici-dedicated-sunucu-2026-05-02-03-33-23.webp" alt="/works/hostlayici/assets/screencapture-hostlayici-dedicated-sunucu-2026-05-02-03-33-23.webp" class="rounded-xl max-w-full h-auto my-4" loading="lazy"/></p></div>"
 `;
 
-exports[`MarkdownRenderer public/works/kadimlauncher/index.md 1`] = `"<div class="space-y-5 max-w-4xl mx-auto p-6"><p class="text-milk/80 text-base sm:text-lg leading-relaxed mb-4"><img src="/works/kadimlauncher/assets/kadimlauncher.webp" alt="Kadim Launcher" class="rounded-xl max-w-full h-auto my-4" loading="lazy"/></p></div>"`;
+exports[`MarkdownRenderer public/works/kadimlauncher/index.md 1`] = `"<div class="space-y-5 max-w-4xl mx-auto p-6"></div>"`;
 
-exports[`MarkdownRenderer public/works/limelauncher/index.md 1`] = `"<div class="space-y-5 max-w-4xl mx-auto p-6"><p class="text-milk/80 text-base sm:text-lg leading-relaxed mb-4"><img src="/works/limelauncher/assets/limelauncher.webp" alt="CraftLime Launcher" class="rounded-xl max-w-full h-auto my-4" loading="lazy"/></p></div>"`;
+exports[`MarkdownRenderer public/works/limelauncher/index.md 1`] = `"<div class="space-y-5 max-w-4xl mx-auto p-6"></div>"`;
 
-exports[`MarkdownRenderer public/works/lofodo/index.md 1`] = `
-"<div class="space-y-5 max-w-4xl mx-auto p-6"><p class="text-milk/80 text-base sm:text-lg leading-relaxed mb-4"><img src="/works/lofodo/assets/screencapture-lofodo-haume-me-2026-12-20-21-47-23.png" alt="screencapture-lofodo-haume-me-2026-12-20-21_47_23.png" class="rounded-xl max-w-full h-auto my-4" loading="lazy"/></p>
-<p class="text-milk/80 text-base sm:text-lg leading-relaxed mb-4"><img src="/works/lofodo/assets/screencapture-lofodo-haume-me-2026-12-20-21-47-15.png" alt="screencapture-lofodo-haume-me-2026-12-20-21_47_15.png" class="rounded-xl max-w-full h-auto my-4" loading="lazy"/></p></div>"
-`;
+exports[`MarkdownRenderer public/works/lofodo/index.md 1`] = `"<div class="space-y-5 max-w-4xl mx-auto p-6"></div>"`;
 
 exports[`MarkdownRenderer public/works/mackbear-banner-design/index.md 1`] = `"<div class="space-y-5 max-w-4xl mx-auto p-6"></div>"`;
 
 exports[`MarkdownRenderer public/works/obglobal/index.md 1`] = `"<div class="space-y-5 max-w-4xl mx-auto p-6"></div>"`;
 
 exports[`MarkdownRenderer public/works/obglobalcomtr/index.md 1`] = `"<div class="space-y-5 max-w-4xl mx-auto p-6"><p class="text-milk/80 text-base sm:text-lg leading-relaxed mb-4"><img src="/works/obglobalcomtr/assets/screencapture-obglobal-tr-2026-05-02-03-56-27.webp" alt="/works/obglobalcomtr/assets/screencapture-obglobal-tr-2026-05-02-03-56-27.webp" class="rounded-xl max-w-full h-auto my-4" loading="lazy"/></p></div>"`;
-
-exports[`MarkdownRenderer public/works/obport/index.md 1`] = `
-"<div class="space-y-5 max-w-4xl mx-auto p-6"><p class="text-milk/80 text-base sm:text-lg leading-relaxed mb-4"><img src="/works/obport/assets/ana-sayfa.png" alt="ANA SAYFA.png" class="rounded-xl max-w-full h-auto my-4" loading="lazy"/></p>
-<p class="text-milk/80 text-base sm:text-lg leading-relaxed mb-4"><img src="/works/obport/assets/03-katalog-1.png" alt="03-katalog 1.png" class="rounded-xl max-w-full h-auto my-4" loading="lazy"/></p>
-<p class="text-milk/80 text-base sm:text-lg leading-relaxed mb-4"><img src="/works/obport/assets/05-urun-detay-cini-1.png" alt="05-urun-detay-cini 1.png" class="rounded-xl max-w-full h-auto my-4" loading="lazy"/></p>
-<p class="text-milk/80 text-base sm:text-lg leading-relaxed mb-4"><img src="/works/obport/assets/07-sepet-1.png" alt="07-sepet 1.png" class="rounded-xl max-w-full h-auto my-4" loading="lazy"/></p>
-<p class="text-milk/80 text-base sm:text-lg leading-relaxed mb-4"><img src="/works/obport/assets/08-cetele-1.png" alt="08-cetele 1.png" class="rounded-xl max-w-full h-auto my-4" loading="lazy"/></p>
-<p class="text-milk/80 text-base sm:text-lg leading-relaxed mb-4"><img src="/works/obport/assets/09-siparisler-1.png" alt="09-siparisler 1.png" class="rounded-xl max-w-full h-auto my-4" loading="lazy"/></p>
-<p class="text-milk/80 text-base sm:text-lg leading-relaxed mb-4"><img src="/works/obport/assets/10-siparis-detay-1.png" alt="10-siparis-detay 1.png" class="rounded-xl max-w-full h-auto my-4" loading="lazy"/></p>
-<p class="text-milk/80 text-base sm:text-lg leading-relaxed mb-4"><img src="/works/obport/assets/11-tedarikci-secimi-1.png" alt="11-tedarikci-secimi 1.png" class="rounded-xl max-w-full h-auto my-4" loading="lazy"/></p></div>"
-`;
 
 exports[`MarkdownRenderer public/works/oyunlayici/index.md 1`] = `
 "<div class="space-y-5 max-w-4xl mx-auto p-6"><p class="text-milk/80 text-base sm:text-lg leading-relaxed mb-4"><img src="/works/oyunlayici/assets/screencapture-oyunlayici-2026-05-02-03-59-19.webp" alt="/works/oyunlayici/assets/screencapture-oyunlayici-2026-05-02-03-59-19.webp" class="rounded-xl max-w-full h-auto my-4" loading="lazy"/></p>
@@ -241,9 +227,9 @@ exports[`MarkdownRenderer public/works/oyunlayici/index.md 1`] = `
 <p class="text-milk/80 text-base sm:text-lg leading-relaxed mb-4"><img src="/works/oyunlayici/assets/screencapture-oyunlayici-sunucu-premium-sunucu-2026-05-02-04-00-16.webp" alt="/works/oyunlayici/assets/screencapture-oyunlayici-sunucu-premium-sunucu-2026-05-02-04-00-16.webp" class="rounded-xl max-w-full h-auto my-4" loading="lazy"/></p></div>"
 `;
 
-exports[`MarkdownRenderer public/works/pal/index.md 1`] = `"<div class="space-y-5 max-w-4xl mx-auto p-6"><p class="text-milk/80 text-base sm:text-lg leading-relaxed mb-4"><img src="/works/pal/assets/612a7a197091485-662a5c00976d1.webp" alt="612a7a197091485.662a5c00976d1.webp" class="rounded-xl max-w-full h-auto my-4" loading="lazy"/></p></div>"`;
+exports[`MarkdownRenderer public/works/pal/index.md 1`] = `"<div class="space-y-5 max-w-4xl mx-auto p-6"></div>"`;
 
-exports[`MarkdownRenderer public/works/paperlauncher/index.md 1`] = `"<div class="space-y-5 max-w-4xl mx-auto p-6"><p class="text-milk/80 text-base sm:text-lg leading-relaxed mb-4"><img src="/works/paperlauncher/assets/paperlauncher.webp" alt="Papyrus Launcher" class="rounded-xl max-w-full h-auto my-4" loading="lazy"/></p></div>"`;
+exports[`MarkdownRenderer public/works/paperlauncher/index.md 1`] = `"<div class="space-y-5 max-w-4xl mx-auto p-6"></div>"`;
 
 exports[`MarkdownRenderer public/works/quellstudio/index.md 1`] = `"<div class="space-y-5 max-w-4xl mx-auto p-6"></div>"`;
 
@@ -254,13 +240,6 @@ exports[`MarkdownRenderer public/works/seaviptravel/index.md 1`] = `
 <p class="text-milk/80 text-base sm:text-lg leading-relaxed mb-4"><img src="/works/seaviptravel/assets/galeri.webp" alt="/works/seaviptravel/assets/galeri.webp" class="rounded-xl max-w-full h-auto my-4" loading="lazy"/></p>
 <p class="text-milk/80 text-base sm:text-lg leading-relaxed mb-4"><img src="/works/seaviptravel/assets/mail.webp" alt="/works/seaviptravel/assets/mail.webp" class="rounded-xl max-w-full h-auto my-4" loading="lazy"/></p>
 <p class="text-milk/80 text-base sm:text-lg leading-relaxed mb-4"><img src="/works/seaviptravel/assets/ticket.webp" alt="/works/seaviptravel/assets/ticket.webp" class="rounded-xl max-w-full h-auto my-4" loading="lazy"/></p></div>"
-`;
-
-exports[`MarkdownRenderer public/works/touriva/index.md 1`] = `
-"<div class="space-y-5 max-w-4xl mx-auto p-6"><p class="text-milk/80 text-base sm:text-lg leading-relaxed mb-4"><img src="/works/touriva/assets/image-256.png" alt="image 256.png" class="rounded-xl max-w-full h-auto my-4" loading="lazy"/></p>
-<p class="text-milk/80 text-base sm:text-lg leading-relaxed mb-4"><img src="/works/touriva/assets/image.png" alt="image.png" class="rounded-xl max-w-full h-auto my-4" loading="lazy"/></p>
-<p class="text-milk/80 text-base sm:text-lg leading-relaxed mb-4"><img src="/works/touriva/assets/image-257.png" alt="image 257.png" class="rounded-xl max-w-full h-auto my-4" loading="lazy"/></p>
-<p class="text-milk/80 text-base sm:text-lg leading-relaxed mb-4"><img src="/works/touriva/assets/image-258.png" alt="image 258.png" class="rounded-xl max-w-full h-auto my-4" loading="lazy"/></p></div>"
 `;
 
 exports[`MarkdownRenderer public/works/ulasbasaran/index.md 1`] = `
