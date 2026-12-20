@@ -1,7 +1,7 @@
 ---
 name: Baso Launcher
 image: /works/basolauncher/image.webp
-height: 1095
+height: 1020
 kind: Launcher UI Design
 desc: Minecraft launcher UI design for Baso Network.
 url: 'https://www.behance.net/gallery/194630849/Baso-Minecraft-Launcher'
@@ -11,3 +11,4 @@ featured: true
 published: true
 ---
 
+![Baso Launcher](/works/basolauncher/assets/basolauncher.webp)

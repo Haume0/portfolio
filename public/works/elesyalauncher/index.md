@@ -1,7 +1,7 @@
 ---
 name: Elsya Launcher
 image: /works/elesyalauncher/image.webp
-height: 1095
+height: 992
 kind: Launcher UI Design
 desc: 'An older Minecraft launcher UI design, added because a friend liked it so much.'
 url: 'https://www.behance.net/gallery/194632301/Elsya-Minecraft-Launcher'
@@ -11,3 +11,4 @@ featured: true
 published: true
 ---
 
+![Elsya Launcher](/works/elesyalauncher/assets/elesyalauncher.webp)

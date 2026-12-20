@@ -1,7 +1,7 @@
 ---
 name: Kadim Launcher
 image: /works/kadimlauncher/image.webp
-height: 1095
+height: 992
 kind: Launcher UI Design
 desc: 'Minecraft launcher UI design. The project was never finished, but I liked the design.'
 url: 'https://www.behance.net/gallery/194633591/Kadim-Minecraft-Launcher'
@@ -11,3 +11,4 @@ featured: true
 published: true
 ---
 
+![Kadim Launcher](/works/kadimlauncher/assets/kadimlauncher.webp)
