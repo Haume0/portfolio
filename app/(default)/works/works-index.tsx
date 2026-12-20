@@ -145,7 +145,11 @@ export default function WorksIndex({ works }: { works: IndexWork[] }) {
                   />
                 </a>
                 {/* Blog listesindeki gibi kapak imleci takip eder; parent olarak li'yi dinler */}
-                <ImageTrace image={work.image} title={work.name.en} />
+                <ImageTrace
+                  image={work.image}
+                  title={work.name.en}
+                  focus={work.focus}
+                />
               </motion.li>
             ))}
           </motion.ul>

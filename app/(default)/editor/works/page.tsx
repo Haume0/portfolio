@@ -53,7 +53,8 @@ export default function WorksEditor() {
                     <img
                       src={work.image}
                       alt=""
-                      className="absolute inset-0 size-full object-cover object-top-left"
+                      style={{ objectPosition: work.focus }}
+                      className="absolute inset-0 size-full object-cover"
                     />
                   )}
                 </span>

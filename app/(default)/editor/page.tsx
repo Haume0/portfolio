@@ -113,6 +113,7 @@ export default function EditorPage() {
                         alt=""
                         fill
                         sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+                        style={{ objectPosition: work.focus }}
                         className="object-cover"
                       />
                     )}

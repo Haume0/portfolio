@@ -18,6 +18,10 @@ export type Work = {
   name: Text;
   image: string;
   height: number; // kapağın 1400px genişlikteki yüksekliği
+  // kapağın kartlarda kadraja alınan noktası, CSS object-position olarak ("30% 20%"). neden yüzde: kapak kare, yatay ve
+  // hover'da kısalan kadrajlarda kırpılıyor; yüzde, resmin o noktasını kutunun aynı noktasına oturttuğu için seçilen
+  // yer her kadrajda görünür kalır
+  focus: string;
   kind: Text; // işin türü
   desc: Text;
   url: string; // projenin adresi (canlı site ya da Behance), isteğe bağlı; boşsa showcase'te ziyaret butonu çıkmaz
@@ -49,6 +53,10 @@ export function getWork(slug: string): (Work & { content: string }) | null {
     name: text(data.name),
     image: data.image ?? "",
     height: data.height ?? 1094,
+    // neden: elle yazılan bozuk değer kartı kırmasın; yoksa ya da geçersizse eski sabit davranış (sol üst)
+    focus: /^\d+(\.\d+)?% \d+(\.\d+)?%$/.test(data.focus)
+      ? data.focus
+      : "0% 0%",
     kind: text(data.kind),
     desc: text(data.desc),
     // neden: elle düzenlenen dosyada bozuk adres showcase'i (alan adını okurken) kırmasın; geçersizse yok sayılır

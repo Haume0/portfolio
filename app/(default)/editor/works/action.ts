@@ -161,12 +161,12 @@ async function writeWork(
   work: Omit<Work, "slug">,
   content: string,
 ) {
-  const { name, image, height, kind, desc, url, gap, createdAt, featured, published } = work;
+  const { name, image, height, focus, kind, desc, url, gap, createdAt, featured, published } = work;
   // TR'si boş alan tek dillidir, düz metin yazılır (lib/works.ts); TR doluysa en/tr olarak
   const single = (text: Text) => (text.tr ? text : text.en);
   const data = {
     ...(name.en && { name: single(name) }),
-    ...(image && { image, height }),
+    ...(image && { image, height, focus }),
     ...(kind.en && { kind: single(kind) }),
     ...(desc.en && { desc: single(desc) }),
     // isteğe bağlı; boşken dosyaya hiç yazılmaz
@@ -273,6 +273,8 @@ export async function updateProject(
     // neden: "akaci.tr" gibi şemasız yazılan adres de kabul edilsin; bağlantı olarak çalışması için https eklenir
     url: getString(formdata, "url").replace(/^(?!https?:\/\/)(?=.)/, "https://"),
     gap: Math.max(0, Number(getString(formdata, "gap")) || 0),
+    // form her zaman "x% y%" gönderir (form.tsx); okurken de doğrulanır (lib/works.ts)
+    focus: getString(formdata, "focus") || "0% 0%",
     // neden: tarih kutusu yalnızca günü gösterir. Gün değişmediyse (ya da kutu boşsa) dosyadaki değer saatiyle
     // korunur; yoksa aynı gündeki işlerin (sırası saatle verilmiş) sırası kayıtla bozulurdu. Değiştiyse yeni gün yazılır
     createdAt: [original.createdAt.slice(0, 10), ""].includes(date)

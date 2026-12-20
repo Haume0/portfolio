@@ -13,7 +13,12 @@ const isSafari =
   typeof window !== "undefined" &&
   /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
 
-export default function ImageTrace(props: { image: string; title: string }) {
+export default function ImageTrace(props: {
+  image: string;
+  title: string;
+  // işlerde kapağın editörde seçilen kadrajı (lib/works.ts); bloglarda yok, ortalanır
+  focus?: string;
+}) {
   const [isParentHovered, setIsParentHovered] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const eheRef = useRef<HTMLDivElement>(null);
@@ -147,6 +152,7 @@ export default function ImageTrace(props: { image: string; title: string }) {
                 alt={props.title}
                 className="rounded-2xl aspect-5/4 object-center object-cover w-64 shadow-2xl"
                 style={{
+                  objectPosition: props.focus,
                   transform: "translateZ(0)",
                   backfaceVisibility: "hidden",
                   WebkitBackfaceVisibility: "hidden",

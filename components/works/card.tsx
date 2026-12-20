@@ -43,8 +43,9 @@ export default function WorkCard({
           alt={work.name.en}
           loading="lazy"
           draggable={false}
-          // neden sol üst: kapaklarda tür ve başlık sol üstte yazılı; kırpılınca kesilmesin
-          className="size-full object-cover object-top-left"
+          // kadraja alınan nokta işe göre editörde seçilir (lib/works.ts)
+          style={{ objectPosition: work.focus }}
+          className="size-full object-cover"
         />
         {/* işin türü; dinlenmede kapak temiz kalsın diye "View Project" gibi yalnızca hover/odakta */}
         {work.kind.en && (
