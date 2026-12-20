@@ -6,8 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "biome lint",
-    "test": "bun test"
+    "lint": "biome lint"
   },
   "dependencies": {
     "@iconify/react": "^6.0.2",
