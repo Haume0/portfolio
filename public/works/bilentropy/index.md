@@ -11,3 +11,22 @@ featured: true
 published: true
 ---
 
+![01-cover.webp](/works/bilentropy/assets/01-cover.webp)
+
+![02-spread.webp](/works/bilentropy/assets/02-spread.webp)
+
+![03-spread.webp](/works/bilentropy/assets/03-spread.webp)
+
+![04-spread.webp](/works/bilentropy/assets/04-spread.webp)
+
+![05-spread.webp](/works/bilentropy/assets/05-spread.webp)
+
+![06-spread.webp](/works/bilentropy/assets/06-spread.webp)
+
+![07-spread.webp](/works/bilentropy/assets/07-spread.webp)
+
+![08-spread.webp](/works/bilentropy/assets/08-spread.webp)
+
+![09-back.webp](/works/bilentropy/assets/09-back.webp)
+
+Haberler ve görseller popüler bilim yayını yapan PopularScience Türkiye ve EvrimAğacı Sosyal platformlarından kar amacı güdülmeden ödev projem için alınmıştır.
