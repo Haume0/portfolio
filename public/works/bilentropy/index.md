@@ -2,6 +2,7 @@
 name: Bilentropy Magazine
 image: /works/bilentropy/image.png
 height: 1095
+focus: 50% 50%
 kind: Editorial Design
 desc: 'Editorial design for a fictional popular science magazine, a school project.'
 url: 'https://www.behance.net/gallery/213763703/Bilentropy-Popueler-Bilim-Dergisi'

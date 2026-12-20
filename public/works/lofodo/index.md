@@ -2,6 +2,7 @@
 name: LOFODO
 image: /works/lofodo/image.png
 height: 1095
+focus: 0% 50%
 kind: Web App
 desc: 'A customizable, advanced focusing application. I built as a side-project.'
 url: 'https://lofodo.haume.me'

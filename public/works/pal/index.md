@@ -2,6 +2,7 @@
 name: The Pal App
 image: /works/pal/image.png
 height: 1004
+focus: 50% 50%
 kind: Mobile App UI Design
 desc: 'Mobile app UI for a social platform for adventurers, a school project.'
 url: 'https://www.behance.net/gallery/197091485/The-Pal-App'
